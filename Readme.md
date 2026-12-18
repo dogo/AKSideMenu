@@ -1,6 +1,8 @@
 # AKSideMenu
 
 ![Building](https://github.com/dogo/AKSideMenu/workflows/Building/badge.svg)
+[![Swift Versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fdogo%2FAKSideMenu%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/dogo/AKSideMenu)
+[![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fdogo%2FAKSideMenu%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/dogo/AKSideMenu)
 [![CocoaPods](https://img.shields.io/cocoapods/v/AKSideMenu.svg)](https://cocoapods.org/pods/AKSideMenu)
 [![License](https://img.shields.io/cocoapods/l/AKSideMenu.svg)](https://github.com/dogo/AKSideMenu/blob/master/LICENSE)
 [![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
