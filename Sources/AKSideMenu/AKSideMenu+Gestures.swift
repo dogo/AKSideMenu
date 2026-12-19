@@ -81,6 +81,7 @@ extension AKSideMenu {
         sideMenuDelegateNotify = false
         // Read at the start: recognizerChanged may clear `menuState` mid-pan.
         menuStateAtPanStart = menuState
+        menuAnnouncedByPan = nil
     }
 
     private func recognizerChanged(_ recognizer: UIPanGestureRecognizer) {
@@ -175,10 +176,13 @@ extension AKSideMenu {
         guard !sideMenuDelegateNotify else { return }
         sideMenuDelegateNotify = true
         guard !visible else { return }
-        if translationX > 0, let leftMenuViewController {
-            delegate?.sideMenu?(self, willShowMenuViewController: leftMenuViewController)
-        } else if translationX < 0, let rightMenuViewController {
-            delegate?.sideMenu?(self, willShowMenuViewController: rightMenuViewController)
+        if translationX > 0 {
+            menuAnnouncedByPan = leftMenuViewController
+        } else if translationX < 0 {
+            menuAnnouncedByPan = rightMenuViewController
+        }
+        if let menuAnnouncedByPan {
+            delegate?.sideMenu?(self, willShowMenuViewController: menuAnnouncedByPan)
         }
     }
 

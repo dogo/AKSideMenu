@@ -49,6 +49,8 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
     var rightMenuVisible: Bool { menuState == .right }
     var sideMenuDelegateNotify = false
     var menuStateAtPanStart = MenuState.hidden
+    /// The menu a pan from the closed position announced with willShow, if any.
+    weak var menuAnnouncedByPan: UIViewController?
     var originalPoint: CGPoint = .zero
     var contentButton = UIButton()
     var backgroundImageView: UIImageView?
