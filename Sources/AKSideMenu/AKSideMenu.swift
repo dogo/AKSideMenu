@@ -399,12 +399,14 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         }
     }
 
-    func hideMenuViewControllerAnimated(_ animated: Bool) {
+    /// `menuWasShown: false` is for a pan that never opened a menu: the menu gets no disappearance callbacks.
+    func hideMenuViewControllerAnimated(_ animated: Bool, menuWasShown: Bool = true) {
         let rightMenuVisible: Bool = rightMenuVisible
 
         let visibleMenuViewController = (rightMenuVisible ? rightMenuViewController : leftMenuViewController)
+        let disappearingMenuViewController = menuWasShown ? visibleMenuViewController : nil
 
-        visibleMenuViewController?.beginAppearanceTransition(false, animated: animated)
+        disappearingMenuViewController?.beginAppearanceTransition(false, animated: animated)
 
         if let viewController = visibleMenuViewController {
             delegate?.sideMenu?(self, willHideMenuViewController: viewController)
@@ -439,7 +441,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         }
 
         let completionBlock = { [self] in
-            visibleMenuViewController?.endAppearanceTransition()
+            disappearingMenuViewController?.endAppearanceTransition()
             statusBarNeedsAppearanceUpdate()
             if !visible {
                 if let viewController = visibleMenuViewController {
@@ -749,16 +751,17 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
 
     private func recognizerEnded(_ recognizer: UIPanGestureRecognizer) {
         sideMenuDelegateNotify = false
+        let menuWasShown = visible
         if panMinimumOpenThreshold > 0, (contentViewContainer.frame.origin.x < 0 && contentViewContainer.frame.origin.x > -CGFloat(panMinimumOpenThreshold)) ||
             (contentViewContainer.frame.origin.x > 0 && contentViewContainer.frame.origin.x < CGFloat(panMinimumOpenThreshold))
         {
-            hideMenuViewController()
+            hideMenuViewControllerAnimated(true, menuWasShown: menuWasShown)
         } else if contentViewContainer.frame.origin.x == 0 {
-            hideMenuViewControllerAnimated(false)
+            hideMenuViewControllerAnimated(false, menuWasShown: menuWasShown)
         } else {
             if recognizer.velocity(in: view).x > 0 {
                 if contentViewContainer.frame.origin.x < 0 {
-                    hideMenuViewController()
+                    hideMenuViewControllerAnimated(true, menuWasShown: menuWasShown)
                 } else {
                     if leftMenuViewController != nil {
                         showMenuViewController(left: true)
@@ -770,7 +773,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
                         showMenuViewController(left: false)
                     }
                 } else {
-                    hideMenuViewController()
+                    hideMenuViewControllerAnimated(true, menuWasShown: menuWasShown)
                 }
             }
         }
