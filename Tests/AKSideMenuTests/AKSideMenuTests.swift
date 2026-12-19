@@ -1,5 +1,4 @@
 @testable import AKSideMenu
-import UIKit
 import UIKit.UIGestureRecognizerSubclass
 import XCTest
 
@@ -77,10 +76,8 @@ final class AKSideMenuTests: XCTestCase {
             weakSideMenu = sideMenu
         }
 
-        // Let the hide animation finish and run its completion.
-        RunLoop.main.run(until: Date().addingTimeInterval(1))
-
-        XCTAssertNil(weakSideMenu)
+        // The hide animation's completion runs, then the side menu is freed.
+        wait(until: weakSideMenu == nil)
     }
 
     func testSwitchingMenusKeepsOnlyTheShownSideVisible() {
@@ -89,24 +86,24 @@ final class AKSideMenuTests: XCTestCase {
         let sideMenu = AKSideMenu(contentViewController: UIViewController(),
                                   leftMenuViewController: leftMenuViewController,
                                   rightMenuViewController: rightMenuViewController)
-        let delegate = ShownMenuSpy()
+        let delegate = MenuDelegateSpy()
         sideMenu.delegate = delegate
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         window.rootViewController = sideMenu
         window.isHidden = false
 
         sideMenu.presentLeftMenuViewController()
-        waitForAnimations()
+        wait(until: delegate.shown.count == 1)
         XCTAssertTrue(sideMenu.leftMenuVisible)
         XCTAssertFalse(sideMenu.rightMenuVisible)
 
         sideMenu.presentRightMenuViewController()
-        waitForAnimations()
+        wait(until: delegate.shown.count == 2)
         XCTAssertFalse(sideMenu.leftMenuVisible)
         XCTAssertTrue(sideMenu.rightMenuVisible)
 
         sideMenu.presentLeftMenuViewController()
-        waitForAnimations()
+        wait(until: delegate.shown.count == 3)
         XCTAssertTrue(sideMenu.leftMenuVisible)
         XCTAssertFalse(sideMenu.rightMenuVisible)
 
@@ -124,10 +121,10 @@ final class AKSideMenuTests: XCTestCase {
         window.rootViewController = sideMenu
         window.isHidden = false
 
-        for present in [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }] {
+        let presenters: [() -> Void] = [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }]
+        for (index, present) in presenters.enumerated() {
             present()
-            waitForAnimations() // show, then didShow triggers hide
-            waitForAnimations() // hide
+            wait(until: delegate.hiddenCount == index + 1) // show, then didShow triggers hide
 
             XCTAssertFalse(sideMenu.visible)
             XCTAssertFalse(sideMenu.leftMenuVisible)
@@ -139,16 +136,17 @@ final class AKSideMenuTests: XCTestCase {
         let sideMenu = AKSideMenu(contentViewController: UIViewController(),
                                   leftMenuViewController: UIViewController(),
                                   rightMenuViewController: UIViewController())
-        let delegate = ShownMenuSpy()
+        let delegate = MenuDelegateSpy()
         sideMenu.delegate = delegate
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         window.rootViewController = sideMenu
         window.isHidden = false
 
-        for present in [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }] {
+        let presenters: [() -> Void] = [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }]
+        for (index, present) in presenters.enumerated() {
             present()
             sideMenu.hideMenuViewController() // e.g. a tap on the content while the menu is still sliding in
-            waitForAnimations()
+            wait(until: delegate.hidden.count == index + 1) // the show's completion ran first: it started first
 
             XCTAssertFalse(sideMenu.visible)
             XCTAssertFalse(sideMenu.leftMenuVisible)
@@ -157,8 +155,13 @@ final class AKSideMenuTests: XCTestCase {
         XCTAssertEqual(delegate.shown, [])
     }
 
-    private func waitForAnimations() {
-        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    /// Spins the run loop until `condition` holds. Animations run in real time, and CI runners can be slow.
+    private func wait(until condition: @autoclosure () -> Bool, timeout: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) {
+        let deadline = Date().addingTimeInterval(timeout)
+        while !condition() {
+            guard Date() < deadline else { return XCTFail("Timed out waiting", file: file, line: line) }
+            RunLoop.main.run(until: Date().addingTimeInterval(0.01))
+        }
     }
 
     func testInitialContentViewResizesWithTheSideMenu() {
@@ -179,30 +182,31 @@ final class AKSideMenuTests: XCTestCase {
         let sideMenu = AKSideMenu(contentViewController: UIViewController(),
                                   leftMenuViewController: menu,
                                   rightMenuViewController: nil)
+        let delegate = MenuDelegateSpy()
+        sideMenu.delegate = delegate
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         window.rootViewController = sideMenu
         window.isHidden = false
-        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        wait(until: menu.events.contains("viewDidAppear")) // the menu's view is in the hierarchy from launch
         menu.events.removeAll()
 
         // Two pans of 30 pt, under the 60 pt open threshold, then released.
-        for _ in 0 ..< 2 {
+        for index in 0 ..< 2 {
             let pan = FakePanGestureRecognizer()
-            for (state, x) in [(UIGestureRecognizer.State.began, 0.0), (.changed, 30.0), (.ended, 30.0)] {
+            for (state, translationX) in [(UIGestureRecognizer.State.began, 0.0), (.changed, 30.0), (.ended, 30.0)] {
                 pan.fakeState = state
-                pan.fakeTranslation = CGPoint(x: x, y: 0)
+                pan.fakeTranslation = CGPoint(x: translationX, y: 0)
                 sideMenu.panGestureRecognized(pan)
             }
-            RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+            wait(until: delegate.hidden.count == index + 1) // the snap back finished
         }
         XCTAssertEqual(menu.events, [])
 
         // A menu that really opened still gets its disappearance on close.
         sideMenu.presentLeftMenuViewController()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        wait(until: delegate.shown.count == 1)
         sideMenu.hideMenuViewController()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
-        XCTAssertTrue(menu.events.contains("viewDidDisappear"))
+        wait(until: menu.events.contains("viewDidDisappear"))
     }
 
     func testDraggingAnOpenMenuClosedPastTheEdgeStillSendsDisappearance() {
@@ -210,23 +214,24 @@ final class AKSideMenuTests: XCTestCase {
         let sideMenu = AKSideMenu(contentViewController: UIViewController(),
                                   leftMenuViewController: menu,
                                   rightMenuViewController: nil)
+        let delegate = MenuDelegateSpy()
+        sideMenu.delegate = delegate
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
         window.rootViewController = sideMenu
         window.isHidden = false
         sideMenu.presentLeftMenuViewController()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        wait(until: delegate.shown.count == 1)
         menu.events.removeAll()
 
         // Drag the open content all the way left, past x = 0 (there is no right menu), and release.
         let pan = FakePanGestureRecognizer()
-        for (state, x) in [(UIGestureRecognizer.State.began, 0.0), (.changed, -320.0), (.ended, -320.0)] {
+        for (state, translationX) in [(UIGestureRecognizer.State.began, 0.0), (.changed, -320.0), (.ended, -320.0)] {
             pan.fakeState = state
-            pan.fakeTranslation = CGPoint(x: x, y: 0)
+            pan.fakeTranslation = CGPoint(x: translationX, y: 0)
             sideMenu.panGestureRecognized(pan)
         }
-        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
 
-        XCTAssertTrue(menu.events.contains("viewDidDisappear"))
+        wait(until: menu.events.contains("viewDidDisappear"))
     }
 
     static var allTests = [
@@ -236,18 +241,29 @@ final class AKSideMenuTests: XCTestCase {
     ]
 }
 
-private final class ShownMenuSpy: AKSideMenuDelegate {
+private final class MenuDelegateSpy: AKSideMenuDelegate {
     var shown: [UIViewController] = []
+    var hidden: [UIViewController] = []
 
     func sideMenu(_: AKSideMenu, didShowMenuViewController menuViewController: UIViewController) {
         shown.append(menuViewController)
+    }
+
+    func sideMenu(_: AKSideMenu, didHideMenuViewController menuViewController: UIViewController) {
+        hidden.append(menuViewController)
     }
 }
 
 /// Dismisses the menu as soon as it reports being shown.
 private final class HideOnShowDelegate: AKSideMenuDelegate {
+    var hiddenCount = 0
+
     func sideMenu(_ sideMenu: AKSideMenu, didShowMenuViewController _: UIViewController) {
         sideMenu.hideMenuViewController()
+    }
+
+    func sideMenu(_: AKSideMenu, didHideMenuViewController _: UIViewController) {
+        hiddenCount += 1
     }
 }
 
