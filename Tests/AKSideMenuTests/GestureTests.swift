@@ -42,6 +42,21 @@ extension AKSideMenuTests {
         }
 
         @Test(arguments: [(Side.left, -320.0), (.right, 320.0)])
+        func draggingAnOpenMenuPastTheEdgeAndBackKeepsItShownWithoutANewDidShow(_ side: Side, translationX: CGFloat) async {
+            let harness = SideMenuHarness(sides: [side])
+            harness.present(side)
+            await settle()
+            harness.delegate.events.removeAll()
+
+            // Without lifting the finger: past the closed position (there is no menu on the other side), then back open.
+            harness.pan(through: [translationX, -translationX / 2])
+            await settle()
+
+            #expect(harness.visibleSides == [side])
+            #expect(harness.delegate.events.isEmpty) // the menu never closed
+        }
+
+        @Test(arguments: [(Side.left, -320.0), (.right, 320.0)])
         func draggingAnOpenMenuClosedPastTheEdgeHidesIt(_ side: Side, translationX: CGFloat) async {
             let harness = SideMenuHarness(sides: [side])
             harness.present(side)

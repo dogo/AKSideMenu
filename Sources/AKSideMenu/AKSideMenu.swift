@@ -279,12 +279,14 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         delegate?.sideMenu?(self, willShowMenuViewController: menuViewController)
     }
 
-    func showMenuViewController(left: Bool) {
+    /// A pan passes the state it started in: a drag past the edge clears `menuState` before the pan ends,
+    /// and reopening the menu the pan started on is not a new show.
+    func showMenuViewController(left: Bool, panStartState: MenuState? = nil) {
         guard let menuViewController = left ? leftMenuViewController : rightMenuViewController else { return }
 
         // Commit the state now: a hide during the animation (or from didShow) resets it and must win.
         let shownState: MenuState = left ? .left : .right
-        let wasShown = menuState == shownState
+        let wasShown = (panStartState ?? menuState) == shownState
         menuState = shownState
 
         menuViewController.beginAppearanceTransition(true, animated: true)
@@ -720,13 +722,13 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
                     hideMenuViewControllerAnimated(true, panStartState: panStartState)
                 } else {
                     if leftMenuViewController != nil {
-                        showMenuViewController(left: true)
+                        showMenuViewController(left: true, panStartState: panStartState)
                     }
                 }
             } else {
                 if contentViewContainer.frame.origin.x < 20 {
                     if rightMenuViewController != nil {
-                        showMenuViewController(left: false)
+                        showMenuViewController(left: false, panStartState: panStartState)
                     }
                 } else {
                     hideMenuViewControllerAnimated(true, panStartState: panStartState)
