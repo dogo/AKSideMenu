@@ -34,7 +34,7 @@ Or add it to `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/dogo/AKSideMenu.git", from: "1.4.7")
+    .package(url: "https://github.com/dogo/AKSideMenu.git", from: "2.0.0")
 ],
 targets: [
     .target(
@@ -49,7 +49,7 @@ targets: [
 Add AKSideMenu to your `Cartfile`:
 
 ```ruby
-github "dogo/AKSideMenu" "1.4.7"
+github "dogo/AKSideMenu" "2.0.0"
 ```
 
 Then run:
