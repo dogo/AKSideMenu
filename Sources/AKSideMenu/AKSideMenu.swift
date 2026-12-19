@@ -30,11 +30,16 @@ public protocol AKSideMenuDelegate {
 
 @IBDesignable
 open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
-    var visible = false
-    var leftMenuVisible = false
-    var rightMenuVisible = false
+    enum MenuState {
+        case hidden, left, right
+    }
+
+    var menuState = MenuState.hidden
+    var visible: Bool { menuState != .hidden }
+    var leftMenuVisible: Bool { menuState == .left }
+    var rightMenuVisible: Bool { menuState == .right }
     var sideMenuDelegateNotify = false
-    var menuWasShownAtPanStart = false
+    var menuStateAtPanStart = MenuState.hidden
     var originalPoint: CGPoint = .zero
     var contentButton = UIButton()
     var backgroundImageView: UIImageView?
@@ -274,14 +279,15 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         delegate?.sideMenu?(self, willShowMenuViewController: menuViewController)
     }
 
-    func showMenuViewController(left: Bool) {
+    /// A pan passes the state it started in: a drag past the edge clears `menuState` before the pan ends,
+    /// and reopening the menu the pan started on is not a new show.
+    func showMenuViewController(left: Bool, panStartState: MenuState? = nil) {
         guard let menuViewController = left ? leftMenuViewController : rightMenuViewController else { return }
 
         // Commit the state now: a hide during the animation (or from didShow) resets it and must win.
-        let wasShown = left ? leftMenuVisible : rightMenuVisible
-        visible = true
-        leftMenuVisible = left
-        rightMenuVisible = !left
+        let shownState: MenuState = left ? .left : .right
+        let wasShown = (panStartState ?? menuState) == shownState
+        menuState = shownState
 
         menuViewController.beginAppearanceTransition(true, animated: true)
         leftMenuViewController?.view.isHidden = !left
@@ -315,7 +321,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
             menuViewController.endAppearanceTransition()
 
             // Hidden (or switched) while animating: this show is stale.
-            guard self.visible, left ? self.leftMenuVisible : self.rightMenuVisible else { return }
+            guard self.menuState == shownState else { return }
             self.addContentViewControllerMotionEffects()
             if !wasShown {
                 self.delegate?.sideMenu?(self, didShowMenuViewController: menuViewController)
@@ -357,12 +363,12 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         }
     }
 
-    /// `menuWasShown: false` is for a pan that never opened a menu: the menu gets no disappearance callbacks.
-    func hideMenuViewControllerAnimated(_ animated: Bool, menuWasShown: Bool = true) {
-        let rightMenuVisible: Bool = rightMenuVisible
-
-        let visibleMenuViewController = (rightMenuVisible ? rightMenuViewController : leftMenuViewController)
-        let disappearingMenuViewController = menuWasShown ? visibleMenuViewController : nil
+    /// A pan passes the state it started in: a drag past the edge clears `menuState` before the pan ends,
+    /// and a menu the pan never opened gets no disappearance callbacks.
+    func hideMenuViewControllerAnimated(_ animated: Bool, panStartState: MenuState? = nil) {
+        let closingState = panStartState ?? menuState
+        let visibleMenuViewController = closingState == .right ? rightMenuViewController : leftMenuViewController
+        let disappearingMenuViewController = panStartState == .hidden ? nil : visibleMenuViewController
 
         disappearingMenuViewController?.beginAppearanceTransition(false, animated: animated)
 
@@ -370,9 +376,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
             delegate?.sideMenu?(self, willHideMenuViewController: viewController)
         }
 
-        visible = false
-        leftMenuVisible = false
-        self.rightMenuVisible = false
+        menuState = .hidden
         contentButton.removeFromSuperview()
 
         let animationBlock = { [self] in
@@ -601,8 +605,8 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         menuViewContainer.frame = view.bounds
         view.window?.endEditing(true)
         sideMenuDelegateNotify = false
-        // Read at the start: recognizerChanged may clear `visible` mid-pan.
-        menuWasShownAtPanStart = visible
+        // Read at the start: recognizerChanged may clear `menuState` mid-pan.
+        menuStateAtPanStart = menuState
     }
 
     private func recognizerChanged(_ recognizer: UIPanGestureRecognizer) {
@@ -692,13 +696,11 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         if leftMenuViewController == nil, contentViewContainer.frame.origin.x > 0 {
             contentViewContainer.transform = .identity
             contentViewContainer.frame = view.bounds
-            visible = false
-            leftMenuVisible = false
+            menuState = .hidden
         } else if rightMenuViewController == nil, contentViewContainer.frame.origin.x < 0 {
             contentViewContainer.transform = .identity
             contentViewContainer.frame = view.bounds
-            visible = false
-            rightMenuVisible = false
+            menuState = .hidden
         }
 
         updateContentViewAdditionalSafeAreaInsets()
@@ -707,29 +709,29 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
 
     private func recognizerEnded(_ recognizer: UIPanGestureRecognizer) {
         sideMenuDelegateNotify = false
-        let menuWasShown = menuWasShownAtPanStart
+        let panStartState = menuStateAtPanStart
         if panMinimumOpenThreshold > 0, (contentViewContainer.frame.origin.x < 0 && contentViewContainer.frame.origin.x > -CGFloat(panMinimumOpenThreshold)) ||
             (contentViewContainer.frame.origin.x > 0 && contentViewContainer.frame.origin.x < CGFloat(panMinimumOpenThreshold))
         {
-            hideMenuViewControllerAnimated(true, menuWasShown: menuWasShown)
+            hideMenuViewControllerAnimated(true, panStartState: panStartState)
         } else if contentViewContainer.frame.origin.x == 0 {
-            hideMenuViewControllerAnimated(false, menuWasShown: menuWasShown)
+            hideMenuViewControllerAnimated(false, panStartState: panStartState)
         } else {
             if recognizer.velocity(in: view).x > 0 {
                 if contentViewContainer.frame.origin.x < 0 {
-                    hideMenuViewControllerAnimated(true, menuWasShown: menuWasShown)
+                    hideMenuViewControllerAnimated(true, panStartState: panStartState)
                 } else {
                     if leftMenuViewController != nil {
-                        showMenuViewController(left: true)
+                        showMenuViewController(left: true, panStartState: panStartState)
                     }
                 }
             } else {
                 if contentViewContainer.frame.origin.x < 20 {
                     if rightMenuViewController != nil {
-                        showMenuViewController(left: false)
+                        showMenuViewController(left: false, panStartState: panStartState)
                     }
                 } else {
-                    hideMenuViewControllerAnimated(true, menuWasShown: menuWasShown)
+                    hideMenuViewControllerAnimated(true, panStartState: panStartState)
                 }
             }
         }
