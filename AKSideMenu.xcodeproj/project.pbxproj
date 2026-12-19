@@ -23,6 +23,9 @@
 /* Begin PBXBuildFile section */
 		OBJ_25 /* AKSideMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_9 /* AKSideMenu.swift */; };
 		OBJ_26 /* UIViewController+AKSideMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_10 /* UIViewController+AKSideMenu.swift */; };
+		OBJ_S1B /* AKSideMenu+Gestures.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_S1R /* AKSideMenu+Gestures.swift */; };
+		OBJ_S2B /* AKSideMenu+MotionEffects.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_S2R /* AKSideMenu+MotionEffects.swift */; };
+		OBJ_S3B /* AKSideMenu+Presentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_S3R /* AKSideMenu+Presentation.swift */; };
 		OBJ_33 /* Package.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_6 /* Package.swift */; };
 		OBJ_44 /* AKSideMenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_13 /* AKSideMenuTests.swift */; };
 		OBJ_T1B /* GestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_T1R /* GestureTests.swift */; };
@@ -54,6 +57,9 @@
 		"AKSideMenu::AKSideMenu::Product" /* AKSideMenu.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = AKSideMenu.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		"AKSideMenu::AKSideMenuTests::Product" /* AKSideMenuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = AKSideMenuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		OBJ_10 /* UIViewController+AKSideMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIViewController+AKSideMenu.swift"; sourceTree = "<group>"; };
+		OBJ_S1R /* AKSideMenu+Gestures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AKSideMenu+Gestures.swift"; sourceTree = "<group>"; };
+		OBJ_S2R /* AKSideMenu+MotionEffects.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AKSideMenu+MotionEffects.swift"; sourceTree = "<group>"; };
+		OBJ_S3R /* AKSideMenu+Presentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AKSideMenu+Presentation.swift"; sourceTree = "<group>"; };
 		OBJ_13 /* AKSideMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AKSideMenuTests.swift; sourceTree = "<group>"; };
 		OBJ_T1R /* GestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureTests.swift; sourceTree = "<group>"; };
 		OBJ_T2R /* PresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationTests.swift; sourceTree = "<group>"; };
@@ -142,6 +148,9 @@
 			children = (
 				OBJ_9 /* AKSideMenu.swift */,
 				OBJ_10 /* UIViewController+AKSideMenu.swift */,
+				OBJ_S1R /* AKSideMenu+Gestures.swift */,
+				OBJ_S2R /* AKSideMenu+MotionEffects.swift */,
+				OBJ_S3R /* AKSideMenu+Presentation.swift */,
 			);
 			name = AKSideMenu;
 			path = Sources/AKSideMenu;
@@ -233,6 +242,9 @@
 			files = (
 				OBJ_25 /* AKSideMenu.swift in Sources */,
 				OBJ_26 /* UIViewController+AKSideMenu.swift in Sources */,
+				OBJ_S1B /* AKSideMenu+Gestures.swift in Sources */,
+				OBJ_S2B /* AKSideMenu+MotionEffects.swift in Sources */,
+				OBJ_S3B /* AKSideMenu+Presentation.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
