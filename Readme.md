@@ -3,8 +3,7 @@
 ![Building](https://github.com/dogo/AKSideMenu/workflows/Building/badge.svg)
 [![Swift Versions](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fdogo%2FAKSideMenu%2Fbadge%3Ftype%3Dswift-versions)](https://swiftpackageindex.com/dogo/AKSideMenu)
 [![Platforms](https://img.shields.io/endpoint?url=https%3A%2F%2Fswiftpackageindex.com%2Fapi%2Fpackages%2Fdogo%2FAKSideMenu%2Fbadge%3Ftype%3Dplatforms)](https://swiftpackageindex.com/dogo/AKSideMenu)
-[![CocoaPods](https://img.shields.io/cocoapods/v/AKSideMenu.svg)](https://cocoapods.org/pods/AKSideMenu)
-[![License](https://img.shields.io/cocoapods/l/AKSideMenu.svg)](https://github.com/dogo/AKSideMenu/blob/master/LICENSE)
+[![License](https://img.shields.io/github/license/dogo/AKSideMenu.svg)](https://github.com/dogo/AKSideMenu/blob/master/LICENSE)
 [![Carthage compatible](https://img.shields.io/badge/Carthage-compatible-4BC51D.svg?style=flat)](https://github.com/Carthage/Carthage)
 
 AKSideMenu is a UIKit side menu controller for iOS. It supports left and right menus, pan gestures, menu transitions, content scaling, shadows, fade effects, and optional parallax motion.
@@ -16,7 +15,7 @@ AKSideMenu is a UIKit side menu controller for iOS. It supports left and right m
 
 ## Requirements
 
-- iOS 12.0+
+- iOS 15.0+
 - Swift 5.6+
 - UIKit
 - ARC
@@ -45,20 +44,6 @@ targets: [
 ]
 ```
 
-### CocoaPods
-
-Add AKSideMenu to your `Podfile`:
-
-```ruby
-pod 'AKSideMenu'
-```
-
-Then run:
-
-```sh
-pod install
-```
-
 ### Carthage
 
 Add AKSideMenu to your `Cartfile`:
@@ -81,15 +66,15 @@ Create your content controller, optional left and right menu controllers, and ma
 import AKSideMenu
 import UIKit
 
-@main
-final class AppDelegate: UIResponder, UIApplicationDelegate {
+final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
-    func application(
-        _ application: UIApplication,
-        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
-    ) -> Bool {
-        let window = UIWindow(frame: UIScreen.main.bounds)
+    func scene(
+        _ scene: UIScene,
+        willConnectTo session: UISceneSession,
+        options connectionOptions: UIScene.ConnectionOptions
+    ) {
+        guard let windowScene = scene as? UIWindowScene else { return }
 
         let contentViewController = UINavigationController(rootViewController: FirstViewController())
         let leftMenuViewController = LeftMenuViewController()
@@ -105,15 +90,17 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         sideMenuViewController.contentViewShadowOpacity = 0.4
         sideMenuViewController.contentViewScaleValue = 0.8
 
+        let window = UIWindow(windowScene: windowScene)
         window.rootViewController = sideMenuViewController
         window.backgroundColor = .white
         window.makeKeyAndVisible()
 
         self.window = window
-        return true
     }
 }
 ```
+
+Register the scene delegate in `Info.plist` under `UIApplicationSceneManifest` (Xcode 27 requires the scene life cycle).
 
 ## Presenting Menus
 
@@ -265,7 +252,7 @@ The repository includes sample apps in `AKSideMenuExamples`:
 - `Simple`: programmatic UIKit setup.
 - `Storyboard`: storyboard-based setup.
 
-Open either example project in Xcode and run the shared scheme.
+Open either example `.xcodeproj` in Xcode and run the shared scheme. Both use this checkout as a local Swift package, so there is nothing to install.
 
 ## Contributing
 

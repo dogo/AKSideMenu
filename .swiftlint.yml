@@ -79,7 +79,6 @@ identifier_name:
     - id
 
 excluded:
-  - Pods
   - Carthage
 
 custom_rules:
