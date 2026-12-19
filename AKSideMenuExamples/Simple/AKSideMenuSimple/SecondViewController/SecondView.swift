@@ -52,11 +52,7 @@ extension SecondView {
     }
 
     func setupConstraints() {
-        if #available(iOS 11.0, *) {
-            button.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor, constant: 44).isActive = true
-        } else {
-            button.topAnchor.constraint(equalTo: topAnchor, constant: 44).isActive = true
-        }
+        button.topAnchor.constraint(equalTo: safeAreaLayoutGuide.topAnchor, constant: 44).isActive = true
         button.centerXAnchor.constraint(equalTo: centerXAnchor).isActive = true
         button.heightAnchor.constraint(equalToConstant: 44.0).isActive = true
     }
