@@ -160,6 +160,19 @@ final class AKSideMenuTests: XCTestCase {
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
     }
 
+    func testInitialContentViewResizesWithTheSideMenu() {
+        let contentViewController = CustomViewController()
+        let sideMenu = AKSideMenu(contentViewController: contentViewController,
+                                  leftMenuViewController: nil,
+                                  rightMenuViewController: nil)
+        sideMenu.loadViewIfNeeded()
+
+        // e.g. a rotation resizes the side menu's view.
+        sideMenu.view.frame = CGRect(x: 0, y: 0, width: 480, height: 320)
+
+        XCTAssertEqual(contentViewController.view.frame.size, CGSize(width: 480, height: 320))
+    }
+
     static var allTests = [
         ("testSideMenuViewControllerFindsAncestor", testSideMenuViewControllerFindsAncestor),
         ("testSetContentViewControllerWithoutAnimationReplacesChildController", testSetContentViewControllerWithoutAnimationReplacesChildController),
@@ -179,5 +192,12 @@ private final class ShownMenuSpy: AKSideMenuDelegate {
 private final class HideOnShowDelegate: AKSideMenuDelegate {
     func sideMenu(_ sideMenu: AKSideMenu, didShowMenuViewController _: UIViewController) {
         sideMenu.hideMenuViewController()
+    }
+}
+
+/// A controller whose `loadView` sets a plain view, which starts with no autoresizing mask.
+private final class CustomViewController: UIViewController {
+    override func loadView() {
+        view = UIView()
     }
 }
