@@ -29,6 +29,7 @@
 		OBJ_T2B /* PresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_T2R /* PresentationTests.swift */; };
 		OBJ_T3B /* SetupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_T3R /* SetupTests.swift */; };
 		OBJ_T4B /* SideMenuHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_T4R /* SideMenuHarness.swift */; };
+		OBJ_T5B /* PanFrameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_T5R /* PanFrameTests.swift */; };
 		OBJ_47 /* AKSideMenu.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = "AKSideMenu::AKSideMenu::Product" /* AKSideMenu.framework */; };
 /* End PBXBuildFile section */
 
@@ -58,6 +59,7 @@
 		OBJ_T2R /* PresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationTests.swift; sourceTree = "<group>"; };
 		OBJ_T3R /* SetupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupTests.swift; sourceTree = "<group>"; };
 		OBJ_T4R /* SideMenuHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideMenuHarness.swift; sourceTree = "<group>"; };
+		OBJ_T5R /* PanFrameTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PanFrameTests.swift; sourceTree = "<group>"; };
 		OBJ_18 /* Screenshots */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Screenshots; sourceTree = SOURCE_ROOT; };
 		OBJ_19 /* AKSideMenuExamples */ = {isa = PBXFileReference; lastKnownFileType = folder; path = AKSideMenuExamples; sourceTree = SOURCE_ROOT; };
 		OBJ_6 /* Package.swift */ = {isa = PBXFileReference; explicitFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
@@ -99,6 +101,7 @@
 				OBJ_T2R /* PresentationTests.swift */,
 				OBJ_T3R /* SetupTests.swift */,
 				OBJ_T4R /* SideMenuHarness.swift */,
+				OBJ_T5R /* PanFrameTests.swift */,
 			);
 			name = AKSideMenuTests;
 			path = Tests/AKSideMenuTests;
@@ -250,6 +253,7 @@
 				OBJ_T2B /* PresentationTests.swift in Sources */,
 				OBJ_T3B /* SetupTests.swift in Sources */,
 				OBJ_T4B /* SideMenuHarness.swift in Sources */,
+				OBJ_T5B /* PanFrameTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

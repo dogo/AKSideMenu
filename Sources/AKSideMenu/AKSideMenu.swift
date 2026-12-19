@@ -34,6 +34,15 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         case hidden, left, right
     }
 
+    /// The look of the views at one point of a pan. A nil value means that option is off and the view is left as is.
+    struct PanFrame: Equatable {
+        var contentScale: CGFloat
+        var contentAlpha: CGFloat
+        var menuScale: CGFloat?
+        var menuAlpha: CGFloat?
+        var backgroundScale: CGFloat?
+    }
+
     var menuState = MenuState.hidden
     var visible: Bool { menuState != .hidden }
     var leftMenuVisible: Bool { menuState == .left }
@@ -611,100 +620,99 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
 
     private func recognizerChanged(_ recognizer: UIPanGestureRecognizer) {
         var point = recognizer.translation(in: view)
-        var delta: CGFloat = 0.0
+        let frame = panFrame(progress: panProgress(translationX: point.x))
+        applyToMenuAndBackground(frame)
 
-        if visible {
-            delta = originalPoint.x != 0 ? (point.x + originalPoint.x) / originalPoint.x : 0
-        } else {
-            delta = point.x / view.frame.size.width
-        }
-        delta = min(abs(delta), 1.6)
-
-        var contentViewScale: CGFloat = scaleContentView ? 1 - ((1 - contentViewScaleValue) * delta) : 1
-
-        var backgroundViewScale: CGFloat = backgroundTransformScale - (0.7 * delta)
-        var menuViewScale: CGFloat = 1.5 - (0.5 * delta)
-
-        if !bouncesHorizontally {
-            contentViewScale = max(contentViewScale, contentViewScaleValue)
-            backgroundViewScale = max(backgroundViewScale, 1.0)
-            menuViewScale = max(menuViewScale, 1.0)
-        }
-
-        if fadeMenuView {
-            menuViewContainer.alpha = delta
-        }
-        contentViewContainer.alpha = 1 - (1 - contentViewFadeOutAlpha) * delta
-
-        if scaleBackgroundImageView {
-            backgroundImageView?.transform = CGAffineTransform(scaleX: backgroundViewScale, y: backgroundViewScale)
-        }
-
-        if scaleMenuView {
-            menuViewContainer.transform = CGAffineTransform(scaleX: menuViewScale, y: menuViewScale)
-        }
-
-        if scaleBackgroundImageView, backgroundViewScale < 1 {
-            backgroundImageView?.transform = .identity
-        }
-
-        if !bouncesHorizontally, visible {
-            if contentViewContainer.frame.origin.x > contentViewContainer.frame.size.width / 2.0 {
-                point.x = min(0.0, point.x)
-            }
-
-            if contentViewContainer.frame.origin.x < -(contentViewContainer.frame.size.width / 2.0) {
-                point.x = max(0.0, point.x)
-            }
-        }
-
-        // Limit size
-        //
-        if point.x < 0 {
-            point.x = max(point.x, -view.bounds.width)
-        } else {
-            point.x = min(point.x, view.bounds.width)
-        }
+        point.x = clampedPanTranslationX(point.x)
         recognizer.setTranslation(point, in: view)
+        notifyWillShowOnce(translationX: point.x)
 
-        if !sideMenuDelegateNotify {
-            if point.x > 0 {
-                if let leftMenuViewController = leftMenuViewController, !self.visible {
-                    delegate?.sideMenu?(self, willShowMenuViewController: leftMenuViewController)
-                }
-            }
-            if point.x < 0 {
-                if let rightMenuViewController = rightMenuViewController, !self.visible {
-                    delegate?.sideMenu?(self, willShowMenuViewController: rightMenuViewController)
-                }
-            }
-            sideMenuDelegateNotify = true
-        }
-
-        if contentViewScale > 1 {
-            let oppositeScale: CGFloat = (1 - (contentViewScale - 1))
-            contentViewContainer.transform = CGAffineTransform(scaleX: oppositeScale, y: oppositeScale)
-            contentViewContainer.transform = contentViewContainer.transform.translatedBy(x: point.x, y: 0)
-        } else {
-            contentViewContainer.transform = CGAffineTransform(scaleX: contentViewScale, y: contentViewScale)
-            contentViewContainer.transform = contentViewContainer.transform.translatedBy(x: point.x, y: 0)
-        }
-
+        contentViewContainer.transform = CGAffineTransform(scaleX: frame.contentScale, y: frame.contentScale).translatedBy(x: point.x, y: 0)
         leftMenuViewController?.view.isHidden = contentViewContainer.frame.origin.x < 0
         rightMenuViewController?.view.isHidden = contentViewContainer.frame.origin.x > 0
-
-        if leftMenuViewController == nil, contentViewContainer.frame.origin.x > 0 {
-            contentViewContainer.transform = .identity
-            contentViewContainer.frame = view.bounds
-            menuState = .hidden
-        } else if rightMenuViewController == nil, contentViewContainer.frame.origin.x < 0 {
-            contentViewContainer.transform = .identity
-            contentViewContainer.frame = view.bounds
-            menuState = .hidden
-        }
+        snapBackIfNoMenuOnThatSide()
 
         updateContentViewAdditionalSafeAreaInsets()
         statusBarNeedsAppearanceUpdate()
+    }
+
+    /// How far a pan has moved the content: 0 is closed, 1 is open, and up to 1.6 when it bounces.
+    private func panProgress(translationX: CGFloat) -> CGFloat {
+        let delta: CGFloat
+        if visible {
+            delta = originalPoint.x != 0 ? (translationX + originalPoint.x) / originalPoint.x : 0
+        } else {
+            delta = translationX / view.frame.size.width
+        }
+        return min(abs(delta), 1.6)
+    }
+
+    /// The scales and alphas of a pan at `progress`. Pure: reads the configuration, touches no view.
+    func panFrame(progress: CGFloat) -> PanFrame {
+        var contentScale = scaleContentView ? 1 - ((1 - contentViewScaleValue) * progress) : 1
+        var backgroundScale = backgroundTransformScale - (0.7 * progress)
+        var menuScale = 1.5 - (0.5 * progress)
+
+        if !bouncesHorizontally {
+            contentScale = max(contentScale, contentViewScaleValue)
+            backgroundScale = max(backgroundScale, 1.0)
+            menuScale = max(menuScale, 1.0)
+        }
+
+        return PanFrame(contentScale: contentScale > 1 ? 1 - (contentScale - 1) : contentScale,
+                        contentAlpha: 1 - (1 - contentViewFadeOutAlpha) * progress,
+                        menuScale: scaleMenuView ? menuScale : nil,
+                        menuAlpha: fadeMenuView ? progress : nil,
+                        backgroundScale: scaleBackgroundImageView ? max(backgroundScale, 1) : nil)
+    }
+
+    private func applyToMenuAndBackground(_ frame: PanFrame) {
+        if let menuAlpha = frame.menuAlpha {
+            menuViewContainer.alpha = menuAlpha
+        }
+        contentViewContainer.alpha = frame.contentAlpha
+        if let backgroundScale = frame.backgroundScale {
+            backgroundImageView?.transform = CGAffineTransform(scaleX: backgroundScale, y: backgroundScale)
+        }
+        if let menuScale = frame.menuScale {
+            menuViewContainer.transform = CGAffineTransform(scaleX: menuScale, y: menuScale)
+        }
+    }
+
+    /// Keeps the content within one screen width, and without bounces stops an open menu from being dragged past half the content.
+    private func clampedPanTranslationX(_ translationX: CGFloat) -> CGFloat {
+        var translationX = translationX
+        if !bouncesHorizontally, visible {
+            if contentViewContainer.frame.origin.x > contentViewContainer.frame.size.width / 2.0 {
+                translationX = min(0.0, translationX)
+            }
+            if contentViewContainer.frame.origin.x < -(contentViewContainer.frame.size.width / 2.0) {
+                translationX = max(0.0, translationX)
+            }
+        }
+        return min(max(translationX, -view.bounds.width), view.bounds.width)
+    }
+
+    /// Sends willShow for the menu a pan from the closed position starts to reveal, once per pan.
+    private func notifyWillShowOnce(translationX: CGFloat) {
+        guard !sideMenuDelegateNotify else { return }
+        sideMenuDelegateNotify = true
+        guard !visible else { return }
+        if translationX > 0, let leftMenuViewController {
+            delegate?.sideMenu?(self, willShowMenuViewController: leftMenuViewController)
+        } else if translationX < 0, let rightMenuViewController {
+            delegate?.sideMenu?(self, willShowMenuViewController: rightMenuViewController)
+        }
+    }
+
+    /// Dragging toward a side with no menu puts the content back at rest.
+    private func snapBackIfNoMenuOnThatSide() {
+        let originX = contentViewContainer.frame.origin.x
+        if (leftMenuViewController == nil && originX > 0) || (rightMenuViewController == nil && originX < 0) {
+            contentViewContainer.transform = .identity
+            contentViewContainer.frame = view.bounds
+            menuState = .hidden
+        }
     }
 
     private func recognizerEnded(_ recognizer: UIPanGestureRecognizer) {
