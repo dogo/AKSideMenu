@@ -41,19 +41,26 @@ extension AKSideMenuTests {
             #expect(menu.events == ["willAppear", "didAppear", "willDisappear", "didDisappear"])
         }
 
-        @Test
-        func draggingAnOpenMenuClosedPastTheEdgeSendsDisappearance() async {
-            let harness = SideMenuHarness(sides: [.left])
-            harness.present(.left)
+        @Test(arguments: [(Side.left, -320.0), (.right, 320.0)])
+        func draggingAnOpenMenuClosedPastTheEdgeHidesIt(_ side: Side, translationX: CGFloat) async {
+            let harness = SideMenuHarness(sides: [side])
+            harness.present(side)
             await settle()
-            harness.menu(.left).events.removeAll()
+            harness.menu(side).events.removeAll()
 
-            // Drag the open content all the way left, past x = 0 (there is no right menu), and release.
-            harness.pan(through: [-320])
+            // Drag the open content all the way back, past x = 0 (there is no menu on the other side), and release.
+            harness.pan(through: [translationX])
             await settle()
 
+            #expect(!harness.sideMenu.visible)
             #expect(harness.visibleSides.isEmpty)
-            #expect(harness.menu(.left).events == ["willDisappear", "didDisappear"])
+            #expect(harness.menu(side).events == ["willDisappear", "didDisappear"])
+
+            // Opening it again is a new show.
+            harness.delegate.events.removeAll()
+            harness.present(side)
+            await settle()
+            #expect(harness.delegate.events == ["willShow \(side)", "didShow \(side)"])
         }
     }
 }
