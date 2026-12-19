@@ -455,7 +455,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         self.rightMenuVisible = false
         contentButton.removeFromSuperview()
 
-        let animationBlock = { [unowned self] in
+        let animationBlock = { [self] in
             contentViewContainer.transform = .identity
             contentViewContainer.frame = view.bounds
             updateContentViewAdditionalSafeAreaInsets()
@@ -478,7 +478,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
             }
         }
 
-        let completionBlock = { [unowned self] in
+        let completionBlock = { [self] in
             visibleMenuViewController?.endAppearanceTransition()
             statusBarNeedsAppearanceUpdate()
             if !visible {
