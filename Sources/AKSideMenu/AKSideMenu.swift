@@ -354,12 +354,14 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
             self.addContentViewControllerMotionEffects()
             menuViewController.endAppearanceTransition()
 
-            if !(left ? self.leftMenuVisible : self.rightMenuVisible) {
-                self.delegate?.sideMenu?(self, didShowMenuViewController: menuViewController)
-            }
+            let wasShown = left ? self.leftMenuVisible : self.rightMenuVisible
+            // Commit the state before notifying, so a delegate that hides the menu here isn't overwritten.
             self.visible = true
             self.leftMenuVisible = left
             self.rightMenuVisible = !left
+            if !wasShown {
+                self.delegate?.sideMenu?(self, didShowMenuViewController: menuViewController)
+            }
         })
         statusBarNeedsAppearanceUpdate()
     }
