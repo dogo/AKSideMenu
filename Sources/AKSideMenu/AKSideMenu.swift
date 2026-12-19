@@ -819,8 +819,8 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
     // MARK: - Custom Setters
 
     public var backgroundImage: UIImage? {
-        didSet(newValue) {
-            backgroundImageView?.image = newValue
+        didSet {
+            backgroundImageView?.image = backgroundImage
         }
     }
 
