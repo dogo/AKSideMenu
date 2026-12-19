@@ -11,6 +11,7 @@ usage() {
 	echo "Usage: $0 <example>"
 	echo "  simple      - Build the Simple example"
 	echo "  storyboard  - Build the Storyboard example"
+	echo "  test        - Run the AKSideMenu package tests"
 	exit 1
 }
 
@@ -33,10 +34,21 @@ build_example() {
 	           clean build | xcpretty
 }
 
+# Test function
+run_tests() {
+	echo "Running AKSideMenu tests..."
+	xcodebuild -scheme AKSideMenu-Package \
+	           -destination "platform=iOS Simulator,OS=$IOS_VERSION,name=$SIMULATOR_NAME" \
+	           test | xcpretty
+}
+
 # Process arguments
 case "$1" in
 	simple|storyboard)
 		build_example "$1"
+		;;
+	test)
+		run_tests
 		;;
 	*)
 		echo "Error: Unknown example '$1'"

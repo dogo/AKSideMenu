@@ -12,6 +12,9 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -switch /Applications/Xcode_$(cat .xcode-version).app
       
+      - name: Testing AKSideMenu
+        run: exec ./.github/scripts/build_app.sh test
+
       - name: Building iOS Simple app
         run: exec ./.github/scripts/build_app.sh simple
       
