@@ -153,10 +153,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         contentViewContainer.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 
         if let contentViewController = contentViewController {
-            addChild(contentViewController)
-            contentViewController.view.frame = view.bounds
-            contentViewContainer.addSubview(contentViewController.view)
-            contentViewController.didMove(toParent: self)
+            installContentViewController(contentViewController)
         }
 
         if fadeMenuView {
