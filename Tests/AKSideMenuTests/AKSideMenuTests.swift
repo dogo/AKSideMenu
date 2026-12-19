@@ -121,7 +121,8 @@ final class AKSideMenuTests: XCTestCase {
         window.rootViewController = sideMenu
         window.isHidden = false
 
-        for (index, present) in [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }].enumerated() {
+        let presenters: [() -> Void] = [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }]
+        for (index, present) in presenters.enumerated() {
             present()
             wait(until: delegate.hiddenCount == index + 1) // show, then didShow triggers hide
 
@@ -141,7 +142,8 @@ final class AKSideMenuTests: XCTestCase {
         window.rootViewController = sideMenu
         window.isHidden = false
 
-        for (index, present) in [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }].enumerated() {
+        let presenters: [() -> Void] = [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }]
+        for (index, present) in presenters.enumerated() {
             present()
             sideMenu.hideMenuViewController() // e.g. a tap on the content while the menu is still sliding in
             wait(until: delegate.hidden.count == index + 1) // the show's completion ran first: it started first
