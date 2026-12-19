@@ -54,7 +54,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
     @IBInspectable public var scaleBackgroundImageView: Bool = true
     @IBInspectable public var scaleMenuView: Bool = true
     @IBInspectable public var contentViewShadowEnabled: Bool = false
-    @IBInspectable public var contentViewShadowColor: UIColor?
+    @IBInspectable public var contentViewShadowColor: UIColor? = .black
     @IBInspectable public var contentViewShadowOffset: CGSize = .zero
     @IBInspectable public var contentViewShadowOpacity: Float = 0.4
     @IBInspectable public var contentViewShadowRadius: CGFloat = 8.0
@@ -72,7 +72,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
 
     public weak var delegate: AKSideMenuDelegate?
     public var animationDuration: TimeInterval = 0.35
-    public var menuViewControllerTransformation: CGAffineTransform?
+    public var menuViewControllerTransformation: CGAffineTransform? = CGAffineTransform(scaleX: 1.5, y: 1.5)
     public var panGestureEnabled = true
     public var panFromEdge = true
     public var panMinimumOpenThreshold: Float = 60.0
@@ -88,12 +88,10 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
 
     public required init?(coder aDecoder: NSCoder) {
         super.init(coder: aDecoder)
-        commonInit()
     }
 
     public required init(contentViewController: UIViewController, leftMenuViewController: UIViewController?, rightMenuViewController: UIViewController?) {
         super.init(nibName: nil, bundle: nil)
-        commonInit()
         self.contentViewController = contentViewController
         self.leftMenuViewController = leftMenuViewController
         self.rightMenuViewController = rightMenuViewController
@@ -175,47 +173,6 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         }
 
         updateContentViewShadow()
-    }
-
-    func commonInit() {
-        menuViewContainer = UIView()
-        contentViewContainer = UIView()
-
-        animationDuration = 0.35
-        interactivePopGestureRecognizerEnabled = true
-
-        menuViewControllerTransformation = CGAffineTransform(scaleX: 1.5, y: 1.5)
-
-        scaleContentView = true
-        backgroundTransformScale = 1.7
-        scaleBackgroundImageView = true
-        scaleMenuView = true
-        fadeMenuView = true
-
-        parallaxEnabled = true
-        panGestureLeftEnabled = true
-        panGestureRightEnabled = true
-        parallaxMenuMinimumRelativeValue = -15
-        parallaxMenuMaximumRelativeValue = 15
-        parallaxContentMinimumRelativeValue = -25
-        parallaxContentMaximumRelativeValue = 25
-
-        bouncesHorizontally = true
-
-        panGestureEnabled = true
-        panFromEdge = true
-        panFromEdgeZoneWidth = 20.0
-        panMinimumOpenThreshold = 60.0
-
-        contentViewShadowEnabled = false
-        contentViewShadowColor = .black
-        contentViewShadowOffset = .zero
-        contentViewShadowOpacity = 0.4
-        contentViewShadowRadius = 8.0
-        contentViewFadeOutAlpha = 1.0
-        contentViewInLandscapeOffsetCenterX = 30.0
-        contentViewInPortraitOffsetCenterX = 30.0
-        contentViewScaleValue = 0.7
     }
 
     // MARK: - Public
@@ -475,10 +432,8 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
     }
 
     func statusBarNeedsAppearanceUpdate() {
-        if responds(to: #selector(UIViewController.setNeedsStatusBarAppearanceUpdate)) {
-            UIView.animate(withDuration: 0.3) {
-                self.perform(#selector(UIViewController.setNeedsStatusBarAppearanceUpdate))
-            }
+        UIView.animate(withDuration: 0.3) {
+            self.setNeedsStatusBarAppearanceUpdate()
         }
     }
 
@@ -514,24 +469,22 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
     }
 
     func updateContentViewAdditionalSafeAreaInsets() {
-        if #available(iOS 11.0, *) {
-            if var insets = self.contentViewController?.additionalSafeAreaInsets {
-                insets.top = self.contentViewContainer.frame.minY
-                let topSafeArea = self.view.safeAreaLayoutGuide.layoutFrame.minY
-                if insets.top > topSafeArea {
-                    insets.top = topSafeArea
-                } else if insets.top < .zero {
-                    insets.top = .zero
-                }
-                insets.bottom = self.view.frame.maxY - self.contentViewContainer.frame.maxY
-                let bottomSafeArea = self.view.frame.maxY - self.view.safeAreaLayoutGuide.layoutFrame.maxY
-                if insets.bottom > bottomSafeArea {
-                    insets.bottom = bottomSafeArea
-                } else if insets.bottom < .zero {
-                    insets.bottom = .zero
-                }
-                self.contentViewController?.additionalSafeAreaInsets = insets
+        if var insets = contentViewController?.additionalSafeAreaInsets {
+            insets.top = contentViewContainer.frame.minY
+            let topSafeArea = view.safeAreaLayoutGuide.layoutFrame.minY
+            if insets.top > topSafeArea {
+                insets.top = topSafeArea
+            } else if insets.top < .zero {
+                insets.top = .zero
             }
+            insets.bottom = view.frame.maxY - contentViewContainer.frame.maxY
+            let bottomSafeArea = view.frame.maxY - view.safeAreaLayoutGuide.layoutFrame.maxY
+            if insets.bottom > bottomSafeArea {
+                insets.bottom = bottomSafeArea
+            } else if insets.bottom < .zero {
+                insets.bottom = .zero
+            }
+            contentViewController?.additionalSafeAreaInsets = insets
         }
     }
 
@@ -591,12 +544,12 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
     }
 
     public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        if interactivePopGestureRecognizerEnabled, contentViewController is UINavigationController {
-            if let navigationController = contentViewController as? UINavigationController {
-                if navigationController.viewControllers.count > 1, navigationController.interactivePopGestureRecognizer?.isEnabled ?? false {
-                    return false
-                }
-            }
+        if interactivePopGestureRecognizerEnabled,
+           let navigationController = contentViewController as? UINavigationController,
+           navigationController.viewControllers.count > 1,
+           navigationController.interactivePopGestureRecognizer?.isEnabled ?? false
+        {
+            return false
         }
 
         if panFromEdge, gestureRecognizer is UIPanGestureRecognizer, !visible {
@@ -886,50 +839,22 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
 
     // MARK: - Status Bar Appearance Management
 
-    override open var preferredStatusBarStyle: UIStatusBarStyle {
-        var statusBarStyle = contentViewController?.preferredStatusBarStyle ?? .default
+    /// The content has slid or scaled far enough that the menu owns the status bar.
+    private var isContentViewMoved: Bool {
+        scaleContentView ? contentViewContainer.frame.origin.y > 10 : abs(contentViewContainer.frame.origin.x) > 10
+    }
 
-        if scaleContentView {
-            if contentViewContainer.frame.origin.y > 10 {
-                statusBarStyle = menuPreferredStatusBarStyle
-            }
-        } else {
-            if contentViewContainer.frame.origin.x > 10 || contentViewContainer.frame.origin.x < -10 {
-                statusBarStyle = menuPreferredStatusBarStyle
-            }
-        }
-        return statusBarStyle
+    override open var preferredStatusBarStyle: UIStatusBarStyle {
+        isContentViewMoved ? menuPreferredStatusBarStyle : contentViewController?.preferredStatusBarStyle ?? .default
     }
 
     override open var prefersStatusBarHidden: Bool {
-        var statusBarHidden = contentViewController?.prefersStatusBarHidden ?? false
-
-        if scaleContentView {
-            if contentViewContainer.frame.origin.y > 10 {
-                statusBarHidden = menuPrefersStatusBarHidden
-            }
-        } else {
-            if contentViewContainer.frame.origin.x > 10 || contentViewContainer.frame.origin.x < -10 {
-                statusBarHidden = menuPrefersStatusBarHidden
-            }
-        }
-        return statusBarHidden
+        isContentViewMoved ? menuPrefersStatusBarHidden : contentViewController?.prefersStatusBarHidden ?? false
     }
 
     override open var preferredStatusBarUpdateAnimation: UIStatusBarAnimation {
-        var statusBarAnimation = contentViewController?.preferredStatusBarUpdateAnimation ?? .fade
-        let menuStatusBarAnimation = (rightMenuVisible ? rightMenuViewController : leftMenuViewController)?.preferredStatusBarUpdateAnimation
-
-        if scaleContentView {
-            if contentViewContainer.frame.origin.y > 10 {
-                statusBarAnimation = menuStatusBarAnimation ?? statusBarAnimation
-            }
-        } else {
-            if contentViewContainer.frame.origin.x > 10 || contentViewContainer.frame.origin.x < -10 {
-                statusBarAnimation = menuStatusBarAnimation ?? statusBarAnimation
-            }
-        }
-
-        return statusBarAnimation
+        let contentAnimation = contentViewController?.preferredStatusBarUpdateAnimation ?? .fade
+        guard isContentViewMoved else { return contentAnimation }
+        return (rightMenuVisible ? rightMenuViewController : leftMenuViewController)?.preferredStatusBarUpdateAnimation ?? contentAnimation
     }
 }

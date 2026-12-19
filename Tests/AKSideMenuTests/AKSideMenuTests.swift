@@ -234,11 +234,6 @@ final class AKSideMenuTests: XCTestCase {
         wait(until: menu.events.contains("viewDidDisappear"))
     }
 
-    static var allTests = [
-        ("testSideMenuViewControllerFindsAncestor", testSideMenuViewControllerFindsAncestor),
-        ("testSetContentViewControllerWithoutAnimationReplacesChildController", testSetContentViewControllerWithoutAnimationReplacesChildController),
-        ("testReplacingMenuViewControllerUpdatesChildController", testReplacingMenuViewControllerUpdatesChildController),
-    ]
 }
 
 private final class MenuDelegateSpy: AKSideMenuDelegate {
