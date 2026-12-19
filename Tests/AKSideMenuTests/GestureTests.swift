@@ -52,6 +52,18 @@ extension AKSideMenuTests {
             #expect(harness.visibleSides.isEmpty)
         }
 
+        /// Every menu that gets willShow ends with didShow or a hide, even when the pan crosses to the other menu.
+        @Test(arguments: [(first: Side.left, second: Side.right, path: [30.0, -200.0]), (.right, .left, [-30.0, 200.0])])
+        func aPanThatCrossesToTheOtherMenuHidesTheFirstAndShowsTheSecond(first: Side, second: Side, path: [CGFloat]) async {
+            let harness = SideMenuHarness()
+
+            harness.pan(through: path)
+            await settle()
+
+            #expect(harness.delegate.events == ["willShow \(first)", "willHide \(first)", "didHide \(first)", "willShow \(second)", "didShow \(second)"])
+            #expect(harness.visibleSides == [second])
+        }
+
         @Test
         func aPanTowardASideWithNoMenuSendsNoCallbacks() async {
             let harness = SideMenuHarness(sides: [.left])

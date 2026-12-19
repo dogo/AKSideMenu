@@ -78,7 +78,6 @@ extension AKSideMenu {
         }
         menuViewContainer.frame = view.bounds
         view.window?.endEditing(true)
-        sideMenuDelegateNotify = false
         // Read at the start: recognizerChanged may clear `menuState` mid-pan.
         menuStateAtPanStart = menuState
         menuAnnouncedByPan = nil
@@ -91,7 +90,7 @@ extension AKSideMenu {
 
         point.x = clampedPanTranslationX(point.x)
         recognizer.setTranslation(point, in: view)
-        notifyWillShowOnce(translationX: point.x)
+        announceRevealedMenu(translationX: point.x)
 
         contentViewContainer.transform = CGAffineTransform(scaleX: frame.contentScale, y: frame.contentScale).translatedBy(x: point.x, y: 0)
         leftMenuViewController?.view.isHidden = contentViewContainer.frame.origin.x < 0
@@ -171,19 +170,18 @@ extension AKSideMenu {
         return min(max(translationX, -view.bounds.width), view.bounds.width)
     }
 
-    /// Sends willShow for the menu a pan from the closed position starts to reveal, once per pan.
-    private func notifyWillShowOnce(translationX: CGFloat) {
-        guard !sideMenuDelegateNotify else { return }
-        sideMenuDelegateNotify = true
-        guard !visible else { return }
-        if translationX > 0 {
-            menuAnnouncedByPan = leftMenuViewController
-        } else if translationX < 0 {
-            menuAnnouncedByPan = rightMenuViewController
+    /// Sends willShow for the menu a pan from the closed position reveals. When the pan crosses
+    /// to the other menu, the first one gets its hide before the second gets willShow.
+    private func announceRevealedMenu(translationX: CGFloat) {
+        guard menuStateAtPanStart == .hidden else { return }
+        let revealed = translationX > 0 ? leftMenuViewController : translationX < 0 ? rightMenuViewController : nil
+        guard let revealed, revealed !== menuAnnouncedByPan else { return }
+        if let previous = menuAnnouncedByPan {
+            delegate?.sideMenu?(self, willHideMenuViewController: previous)
+            delegate?.sideMenu?(self, didHideMenuViewController: previous)
         }
-        if let menuAnnouncedByPan {
-            delegate?.sideMenu?(self, willShowMenuViewController: menuAnnouncedByPan)
-        }
+        menuAnnouncedByPan = revealed
+        delegate?.sideMenu?(self, willShowMenuViewController: revealed)
     }
 
     /// Dragging toward a side with no menu puts the content back at rest.
@@ -197,7 +195,6 @@ extension AKSideMenu {
     }
 
     private func recognizerEnded(_ recognizer: UIPanGestureRecognizer) {
-        sideMenuDelegateNotify = false
         let panStartState = menuStateAtPanStart
         if panMinimumOpenThreshold > 0, (contentViewContainer.frame.origin.x < 0 && contentViewContainer.frame.origin.x > -CGFloat(panMinimumOpenThreshold)) ||
             (contentViewContainer.frame.origin.x > 0 && contentViewContainer.frame.origin.x < CGFloat(panMinimumOpenThreshold))
