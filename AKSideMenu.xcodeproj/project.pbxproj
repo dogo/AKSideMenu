@@ -25,6 +25,10 @@
 		OBJ_26 /* UIViewController+AKSideMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_10 /* UIViewController+AKSideMenu.swift */; };
 		OBJ_33 /* Package.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_6 /* Package.swift */; };
 		OBJ_44 /* AKSideMenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_13 /* AKSideMenuTests.swift */; };
+		OBJ_T1B /* GestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_T1R /* GestureTests.swift */; };
+		OBJ_T2B /* PresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_T2R /* PresentationTests.swift */; };
+		OBJ_T3B /* SetupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_T3R /* SetupTests.swift */; };
+		OBJ_T4B /* SideMenuHarness.swift in Sources */ = {isa = PBXBuildFile; fileRef = OBJ_T4R /* SideMenuHarness.swift */; };
 		OBJ_47 /* AKSideMenu.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = "AKSideMenu::AKSideMenu::Product" /* AKSideMenu.framework */; };
 /* End PBXBuildFile section */
 
@@ -50,6 +54,10 @@
 		"AKSideMenu::AKSideMenuTests::Product" /* AKSideMenuTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = AKSideMenuTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		OBJ_10 /* UIViewController+AKSideMenu.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIViewController+AKSideMenu.swift"; sourceTree = "<group>"; };
 		OBJ_13 /* AKSideMenuTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AKSideMenuTests.swift; sourceTree = "<group>"; };
+		OBJ_T1R /* GestureTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GestureTests.swift; sourceTree = "<group>"; };
+		OBJ_T2R /* PresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PresentationTests.swift; sourceTree = "<group>"; };
+		OBJ_T3R /* SetupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupTests.swift; sourceTree = "<group>"; };
+		OBJ_T4R /* SideMenuHarness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SideMenuHarness.swift; sourceTree = "<group>"; };
 		OBJ_18 /* Screenshots */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Screenshots; sourceTree = SOURCE_ROOT; };
 		OBJ_19 /* AKSideMenuExamples */ = {isa = PBXFileReference; lastKnownFileType = folder; path = AKSideMenuExamples; sourceTree = SOURCE_ROOT; };
 		OBJ_6 /* Package.swift */ = {isa = PBXFileReference; explicitFileType = sourcecode.swift; path = Package.swift; sourceTree = "<group>"; };
@@ -87,6 +95,10 @@
 			isa = PBXGroup;
 			children = (
 				OBJ_13 /* AKSideMenuTests.swift */,
+				OBJ_T1R /* GestureTests.swift */,
+				OBJ_T2R /* PresentationTests.swift */,
+				OBJ_T3R /* SetupTests.swift */,
+				OBJ_T4R /* SideMenuHarness.swift */,
 			);
 			name = AKSideMenuTests;
 			path = Tests/AKSideMenuTests;
@@ -234,6 +246,10 @@
 			buildActionMask = 0;
 			files = (
 				OBJ_44 /* AKSideMenuTests.swift in Sources */,
+				OBJ_T1B /* GestureTests.swift in Sources */,
+				OBJ_T2B /* PresentationTests.swift in Sources */,
+				OBJ_T3B /* SetupTests.swift in Sources */,
+				OBJ_T4B /* SideMenuHarness.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
