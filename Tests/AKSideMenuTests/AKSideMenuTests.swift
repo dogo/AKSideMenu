@@ -205,6 +205,30 @@ final class AKSideMenuTests: XCTestCase {
         XCTAssertTrue(menu.events.contains("viewDidDisappear"))
     }
 
+    func testDraggingAnOpenMenuClosedPastTheEdgeStillSendsDisappearance() {
+        let menu = AppearanceRecorder()
+        let sideMenu = AKSideMenu(contentViewController: UIViewController(),
+                                  leftMenuViewController: menu,
+                                  rightMenuViewController: nil)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.rootViewController = sideMenu
+        window.isHidden = false
+        sideMenu.presentLeftMenuViewController()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        menu.events.removeAll()
+
+        // Drag the open content all the way left, past x = 0 (there is no right menu), and release.
+        let pan = FakePanGestureRecognizer()
+        for (state, x) in [(UIGestureRecognizer.State.began, 0.0), (.changed, -320.0), (.ended, -320.0)] {
+            pan.fakeState = state
+            pan.fakeTranslation = CGPoint(x: x, y: 0)
+            sideMenu.panGestureRecognized(pan)
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+
+        XCTAssertTrue(menu.events.contains("viewDidDisappear"))
+    }
+
     static var allTests = [
         ("testSideMenuViewControllerFindsAncestor", testSideMenuViewControllerFindsAncestor),
         ("testSetContentViewControllerWithoutAnimationReplacesChildController", testSetContentViewControllerWithoutAnimationReplacesChildController),

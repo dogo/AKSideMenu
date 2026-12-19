@@ -34,6 +34,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
     var leftMenuVisible = false
     var rightMenuVisible = false
     var sideMenuDelegateNotify = false
+    var menuWasShownAtPanStart = false
     var originalPoint: CGPoint = .zero
     var contentButton = UIButton()
     var backgroundImageView: UIImageView?
@@ -647,6 +648,8 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         menuViewContainer.frame = view.bounds
         view.window?.endEditing(true)
         sideMenuDelegateNotify = false
+        // Read at the start: recognizerChanged may clear `visible` mid-pan.
+        menuWasShownAtPanStart = visible
     }
 
     private func recognizerChanged(_ recognizer: UIPanGestureRecognizer) {
@@ -751,7 +754,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
 
     private func recognizerEnded(_ recognizer: UIPanGestureRecognizer) {
         sideMenuDelegateNotify = false
-        let menuWasShown = visible
+        let menuWasShown = menuWasShownAtPanStart
         if panMinimumOpenThreshold > 0, (contentViewContainer.frame.origin.x < 0 && contentViewContainer.frame.origin.x > -CGFloat(panMinimumOpenThreshold)) ||
             (contentViewContainer.frame.origin.x > 0 && contentViewContainer.frame.origin.x < CGFloat(panMinimumOpenThreshold))
         {
