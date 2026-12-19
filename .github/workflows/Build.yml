@@ -34,11 +34,17 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -switch "/Applications/Xcode_$(cat .xcode-version).app"
 
-      - name: Testing AKSideMenu
-        run: exec ./.github/scripts/build_app.sh test
+      # A cold simulator boot takes minutes on this image: start it now so it overlaps the example builds.
+      - name: Boot test simulator
+        run: nohup ./.github/scripts/build_app.sh boot > "$RUNNER_TEMP/boot.log" 2>&1 &
 
       - name: Building iOS Simple app
         run: exec ./.github/scripts/build_app.sh simple
 
       - name: Building iOS Storyboard app
         run: exec ./.github/scripts/build_app.sh storyboard
+
+      - name: Testing AKSideMenu
+        run: |
+          cat "$RUNNER_TEMP/boot.log"
+          exec ./.github/scripts/build_app.sh test
