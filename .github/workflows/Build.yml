@@ -2,21 +2,41 @@ name: Building
 on: [push, pull_request]
 
 jobs:
+  # A push to a branch with an open PR is already built by the pull_request event.
+  pr-check:
+    name: Skip push if the branch has an open PR
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      has_open_pr: ${{ steps.check.outputs.has_open_pr }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --state open --json number --jq length)
+          echo "has_open_pr=$([ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   build:
     name: Building AKSideMenu Example
+    needs: pr-check
+    # pr-check is skipped on pull_request events, so `always()` keeps this job from being skipped with it.
+    if: always() && (github.event_name == 'pull_request' || needs.pr-check.outputs.has_open_pr == 'false')
     runs-on: xcode-27
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
       - name: Select Xcode
-        run: sudo xcode-select -switch /Applications/Xcode_$(cat .xcode-version).app
-      
+        run: sudo xcode-select -switch "/Applications/Xcode_$(cat .xcode-version).app"
+
       - name: Testing AKSideMenu
         run: exec ./.github/scripts/build_app.sh test
 
       - name: Building iOS Simple app
         run: exec ./.github/scripts/build_app.sh simple
-      
+
       - name: Building iOS Storyboard app
-        run: exec ./.github/scripts/build_app.sh storyboard        
+        run: exec ./.github/scripts/build_app.sh storyboard
