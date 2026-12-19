@@ -59,6 +59,29 @@ final class AKSideMenuTests: XCTestCase {
         XCTAssertIdentical(sideMenu.backgroundImageView?.image, image)
     }
 
+    func testReleasingSideMenuWhileMenuHidesDoesNotCrash() {
+        weak var weakSideMenu: AKSideMenu?
+
+        autoreleasepool {
+            let sideMenu = AKSideMenu(contentViewController: UIViewController(),
+                                      leftMenuViewController: UIViewController(),
+                                      rightMenuViewController: nil)
+            let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+            window.rootViewController = sideMenu
+            window.isHidden = false
+
+            // e.g. a "Log out" menu item: hide the menu, then swap the root controller.
+            sideMenu.hideMenuViewController()
+            window.rootViewController = UIViewController()
+            weakSideMenu = sideMenu
+        }
+
+        // Let the hide animation finish and run its completion.
+        RunLoop.main.run(until: Date().addingTimeInterval(1))
+
+        XCTAssertNil(weakSideMenu)
+    }
+
     static var allTests = [
         ("testSideMenuViewControllerFindsAncestor", testSideMenuViewControllerFindsAncestor),
         ("testSetContentViewControllerWithoutAnimationReplacesChildController", testSetContentViewControllerWithoutAnimationReplacesChildController),
