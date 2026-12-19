@@ -115,20 +115,32 @@ extension AKSideMenu {
     /// The scales and alphas of a pan at `progress`. Pure: reads the configuration, touches no view.
     func panFrame(progress: CGFloat) -> PanFrame {
         var contentScale = scaleContentView ? 1 - ((1 - contentViewScaleValue) * progress) : 1
-        var backgroundScale = backgroundTransformScale - (0.7 * progress)
-        var menuScale = 1.5 - (0.5 * progress)
-
         if !bouncesHorizontally {
             contentScale = max(contentScale, contentViewScaleValue)
-            backgroundScale = max(backgroundScale, 1.0)
-            menuScale = max(menuScale, 1.0)
         }
+
+        // The menu and background run from the look hide gives them to the open look (scale 1) show gives them.
+        // The background stops at the open look; the menu goes past it only when the pan bounces.
+        let openProgress = min(progress, 1)
+        let backgroundScale = interpolate(from: backgroundTransformScale, to: 1, progress: openProgress)
+        let menuScale = interpolate(from: closedMenuScale, to: 1, progress: bouncesHorizontally ? progress : openProgress)
 
         return PanFrame(contentScale: contentScale > 1 ? 1 - (contentScale - 1) : contentScale,
                         contentAlpha: 1 - (1 - contentViewFadeOutAlpha) * progress,
                         menuScale: scaleMenuView ? menuScale : nil,
                         menuAlpha: fadeMenuView ? progress : nil,
-                        backgroundScale: scaleBackgroundImageView ? max(backgroundScale, 1) : nil)
+                        backgroundScale: scaleBackgroundImageView ? backgroundScale : nil)
+    }
+
+    // shortcut: only the transform's scale is followed; a rotation or translation in it is not, which needs a full transform interpolation.
+    /// The menu's scale once hidden: hide applies `menuViewControllerTransformation`, or leaves the menu at scale 1.
+    private var closedMenuScale: CGFloat {
+        guard let transform = menuViewControllerTransformation else { return 1 }
+        return sqrt(transform.a * transform.a + transform.c * transform.c)
+    }
+
+    private func interpolate(from start: CGFloat, to end: CGFloat, progress: CGFloat) -> CGFloat {
+        start * (1 - progress) + end * progress
     }
 
     private func applyToMenuAndBackground(_ frame: PanFrame) {
