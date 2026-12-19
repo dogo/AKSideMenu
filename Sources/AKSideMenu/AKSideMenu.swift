@@ -226,14 +226,14 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         guard let leftMenuViewController = leftMenuViewController else { return }
 
         presentMenuViewContainerWithMenuViewController(leftMenuViewController)
-        showLeftMenuViewController()
+        showMenuViewController(left: true)
     }
 
     public func presentRightMenuViewController() {
         guard let rightMenuViewController = rightMenuViewController else { return }
 
         presentMenuViewContainerWithMenuViewController(rightMenuViewController)
-        showRightMenuViewController()
+        showMenuViewController(left: false)
     }
 
     @objc
@@ -319,12 +319,12 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
         delegate?.sideMenu?(self, willShowMenuViewController: menuViewController)
     }
 
-    func showLeftMenuViewController() {
-        guard leftMenuViewController != nil else { return }
+    func showMenuViewController(left: Bool) {
+        guard let menuViewController = left ? leftMenuViewController : rightMenuViewController else { return }
 
-        leftMenuViewController?.beginAppearanceTransition(true, animated: true)
-        leftMenuViewController?.view.isHidden = false
-        rightMenuViewController?.view.isHidden = true
+        menuViewController.beginAppearanceTransition(true, animated: true)
+        leftMenuViewController?.view.isHidden = !left
+        rightMenuViewController?.view.isHidden = left
         view.window?.endEditing(true)
         addContentButton()
         updateContentViewShadow()
@@ -338,9 +338,8 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
                 self.contentViewContainer.transform = .identity
             }
 
-            let centerX = self.isLandscapeLayout ?
-                self.contentViewInLandscapeOffsetCenterX : self.contentViewInPortraitOffsetCenterX
-            self.contentViewContainer.center = CGPoint(x: centerX + self.view.frame.width,
+            let offset = self.isLandscapeLayout ? self.contentViewInLandscapeOffsetCenterX : self.contentViewInPortraitOffsetCenterX
+            self.contentViewContainer.center = CGPoint(x: left ? offset + self.view.frame.width : -offset,
                                                        y: self.contentViewContainer.center.y)
 
             if self.fadeMenuView {
@@ -353,55 +352,14 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
             }
         }, completion: { (_: Bool) in
             self.addContentViewControllerMotionEffects()
-            self.leftMenuViewController?.endAppearanceTransition()
+            menuViewController.endAppearanceTransition()
 
-            if let leftMenuViewController = self.leftMenuViewController, !self.visible {
-                self.delegate?.sideMenu?(self, didShowMenuViewController: leftMenuViewController)
+            if !(left ? self.leftMenuVisible : self.rightMenuVisible) {
+                self.delegate?.sideMenu?(self, didShowMenuViewController: menuViewController)
             }
             self.visible = true
-            self.leftMenuVisible = true
-        })
-        statusBarNeedsAppearanceUpdate()
-    }
-
-    func showRightMenuViewController() {
-        guard rightMenuViewController != nil else { return }
-
-        rightMenuViewController?.beginAppearanceTransition(true, animated: true)
-        leftMenuViewController?.view.isHidden = true
-        rightMenuViewController?.view.isHidden = false
-        view.window?.endEditing(true)
-        addContentButton()
-        updateContentViewShadow()
-        resetContentViewScale()
-
-        UIView.animate(withDuration: animationDuration, animations: {
-            if self.scaleContentView {
-                self.contentViewContainer.transform = CGAffineTransform(scaleX: self.contentViewScaleValue, y: self.contentViewScaleValue)
-                self.updateContentViewAdditionalSafeAreaInsets()
-            } else {
-                self.contentViewContainer.transform = .identity
-            }
-            self.contentViewContainer.center = CGPoint(x: self.isLandscapeLayout ? -self.contentViewInLandscapeOffsetCenterX : -self.contentViewInPortraitOffsetCenterX,
-                                                       y: self.contentViewContainer.center.y)
-
-            if self.fadeMenuView {
-                self.menuViewContainer.alpha = 1.0
-            }
-            self.contentViewContainer.alpha = self.contentViewFadeOutAlpha
-            self.menuViewContainer.transform = .identity
-            if self.scaleBackgroundImageView {
-                self.backgroundImageView?.transform = .identity
-            }
-        }, completion: { (_: Bool) in
-            self.rightMenuViewController?.endAppearanceTransition()
-
-            if let rightMenuViewController = self.rightMenuViewController, !self.rightMenuVisible {
-                self.delegate?.sideMenu?(self, didShowMenuViewController: rightMenuViewController)
-            }
-            self.visible = !(self.contentViewContainer.frame.size.width == self.view.bounds.size.width && self.contentViewContainer.frame.size.height == self.view.bounds.size.height && self.contentViewContainer.frame.origin.x == 0 && self.contentViewContainer.frame.origin.y == 0)
-            self.rightMenuVisible = self.visible
-            self.addContentViewControllerMotionEffects()
+            self.leftMenuVisible = left
+            self.rightMenuVisible = !left
         })
         statusBarNeedsAppearanceUpdate()
     }
@@ -801,13 +759,13 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
                     hideMenuViewController()
                 } else {
                     if leftMenuViewController != nil {
-                        showLeftMenuViewController()
+                        showMenuViewController(left: true)
                     }
                 }
             } else {
                 if contentViewContainer.frame.origin.x < 20 {
                     if rightMenuViewController != nil {
-                        showRightMenuViewController()
+                        showMenuViewController(left: false)
                     }
                 } else {
                     hideMenuViewController()
