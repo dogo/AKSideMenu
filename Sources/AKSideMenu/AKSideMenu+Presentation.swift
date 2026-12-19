@@ -119,8 +119,13 @@ extension AKSideMenu {
     /// A pan passes the state it started in: a drag past the edge clears `menuState` before the pan ends,
     /// and a menu the pan never opened gets no disappearance callbacks.
     func hideMenuViewControllerAnimated(_ animated: Bool, panStartState: MenuState? = nil) {
-        let closingState = panStartState ?? menuState
-        let visibleMenuViewController = closingState == .right ? rightMenuViewController : leftMenuViewController
+        let visibleMenuViewController: UIViewController?
+        if panStartState == .hidden {
+            // A pan from closed reports the hide for the menu its willShow announced, or none.
+            visibleMenuViewController = menuAnnouncedByPan
+        } else {
+            visibleMenuViewController = (panStartState ?? menuState) == .right ? rightMenuViewController : leftMenuViewController
+        }
         let disappearingMenuViewController = panStartState == .hidden ? nil : visibleMenuViewController
 
         disappearingMenuViewController?.beginAppearanceTransition(false, animated: animated)
