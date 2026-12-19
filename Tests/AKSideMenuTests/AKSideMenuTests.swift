@@ -47,6 +47,18 @@ final class AKSideMenuTests: XCTestCase {
         XCTAssertNotNil(replacementMenuViewController.view.superview)
     }
 
+    func testSettingBackgroundImageAfterViewLoadShowsTheNewImage() {
+        let sideMenu = AKSideMenu(contentViewController: UIViewController(),
+                                  leftMenuViewController: nil,
+                                  rightMenuViewController: nil)
+        sideMenu.loadViewIfNeeded()
+
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 1, height: 1)).image { _ in }
+        sideMenu.backgroundImage = image
+
+        XCTAssertIdentical(sideMenu.backgroundImageView?.image, image)
+    }
+
     static var allTests = [
         ("testSideMenuViewControllerFindsAncestor", testSideMenuViewControllerFindsAncestor),
         ("testSetContentViewControllerWithoutAnimationReplacesChildController", testSetContentViewControllerWithoutAnimationReplacesChildController),
