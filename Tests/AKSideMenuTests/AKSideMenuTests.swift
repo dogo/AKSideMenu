@@ -134,6 +134,28 @@ final class AKSideMenuTests: XCTestCase {
         }
     }
 
+    func testHidingDuringTheOpenAnimationLeavesTheMenuHidden() {
+        let sideMenu = AKSideMenu(contentViewController: UIViewController(),
+                                  leftMenuViewController: UIViewController(),
+                                  rightMenuViewController: UIViewController())
+        let delegate = ShownMenuSpy()
+        sideMenu.delegate = delegate
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.rootViewController = sideMenu
+        window.isHidden = false
+
+        for present in [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }] {
+            present()
+            sideMenu.hideMenuViewController() // e.g. a tap on the content while the menu is still sliding in
+            waitForAnimations()
+
+            XCTAssertFalse(sideMenu.visible)
+            XCTAssertFalse(sideMenu.leftMenuVisible)
+            XCTAssertFalse(sideMenu.rightMenuVisible)
+        }
+        XCTAssertEqual(delegate.shown, [])
+    }
+
     private func waitForAnimations() {
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
     }

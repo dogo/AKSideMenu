@@ -322,6 +322,12 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
     func showMenuViewController(left: Bool) {
         guard let menuViewController = left ? leftMenuViewController : rightMenuViewController else { return }
 
+        // Commit the state now: a hide during the animation (or from didShow) resets it and must win.
+        let wasShown = left ? leftMenuVisible : rightMenuVisible
+        visible = true
+        leftMenuVisible = left
+        rightMenuVisible = !left
+
         menuViewController.beginAppearanceTransition(true, animated: true)
         leftMenuViewController?.view.isHidden = !left
         rightMenuViewController?.view.isHidden = left
@@ -351,14 +357,11 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
                 self.backgroundImageView?.transform = .identity
             }
         }, completion: { (_: Bool) in
-            self.addContentViewControllerMotionEffects()
             menuViewController.endAppearanceTransition()
 
-            let wasShown = left ? self.leftMenuVisible : self.rightMenuVisible
-            // Commit the state before notifying, so a delegate that hides the menu here isn't overwritten.
-            self.visible = true
-            self.leftMenuVisible = left
-            self.rightMenuVisible = !left
+            // Hidden (or switched) while animating: this show is stale.
+            guard self.visible, left ? self.leftMenuVisible : self.rightMenuVisible else { return }
+            self.addContentViewControllerMotionEffects()
             if !wasShown {
                 self.delegate?.sideMenu?(self, didShowMenuViewController: menuViewController)
             }
