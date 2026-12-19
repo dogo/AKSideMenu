@@ -17,8 +17,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # --head matches the branch name only: ignore PRs from forks that use the same branch name.
+          # pull_request does not run while a PR has a merge conflict, so keep the push build then.
           count=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$GITHUB_REF_NAME" --state open \
-            --json isCrossRepository --jq '[.[] | select(.isCrossRepository | not)] | length')
+            --json isCrossRepository,mergeable \
+            --jq '[.[] | select((.isCrossRepository | not) and .mergeable != "CONFLICTING")] | length')
           echo "has_open_pr=$([ "$count" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
   build:
