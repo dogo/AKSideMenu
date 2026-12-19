@@ -3,8 +3,8 @@
 set -eo pipefail
 
 # Configuration
-IOS_VERSION="26.2"
-SIMULATOR_NAME="iPhone 17 Pro"
+IOS_VERSION="27.2"
+SIMULATOR_NAME="iPhone 18 Pro"
 
 # Function to print usage
 usage() {
@@ -31,7 +31,7 @@ build_example() {
 	xcodebuild -project "$project" \
 	           -scheme "$scheme" \
 	           -destination "platform=iOS Simulator,OS=$IOS_VERSION,name=$SIMULATOR_NAME" \
-	           clean build | xcpretty
+	           clean build | xcbeautify
 }
 
 # Test function
@@ -39,7 +39,7 @@ run_tests() {
 	echo "Running AKSideMenu tests..."
 	xcodebuild -scheme AKSideMenu-Package \
 	           -destination "platform=iOS Simulator,OS=$IOS_VERSION,name=$SIMULATOR_NAME" \
-	           test | xcpretty
+	           test | xcbeautify
 }
 
 # Process arguments

@@ -1,5 +1,4 @@
 opt_in_rules:
- - anyobject_protocol
  - array_init
  - attributes
  - closure_body_length
@@ -66,9 +65,7 @@ opt_in_rules:
  - yoda_condition
 
 disabled_rules:
-  - opening_brace  
-
-line_length: 160
+  - opening_brace
 
 function_body_length: 80
 
@@ -79,13 +76,7 @@ identifier_name:
     - id
 
 excluded:
+  - .build
   - Carthage
-
-custom_rules:
-  quickspec_class_name:
-    name: "Invalid Test Class Name"
-    regex: "class\\s+(.*)[^Tests]:\\s+QuickSpec"
-    message: "A test class name must end with 'Tests'"
-    severity: error
 
 reporter: "xcode"      
