@@ -50,7 +50,7 @@ extension AKSideMenu {
         updateContentViewShadow()
         resetContentViewScale()
 
-        UIView.animate(withDuration: animationDuration, animations: {
+        UIView.animate(withDuration: animationDuration) {
             if self.scaleContentView {
                 self.contentViewContainer.transform = CGAffineTransform(scaleX: self.contentViewScaleValue, y: self.contentViewScaleValue)
                 self.updateContentViewAdditionalSafeAreaInsets()
@@ -70,7 +70,7 @@ extension AKSideMenu {
             if self.scaleBackgroundImageView {
                 self.backgroundImageView?.transform = .identity
             }
-        }, completion: { (_: Bool) in
+        } completion: { _ in
             menuViewController.endAppearanceTransition()
 
             // Hidden (or switched) while animating: this show is stale.
@@ -79,7 +79,7 @@ extension AKSideMenu {
             if !wasShown {
                 self.delegate?.sideMenu?(self, didShowMenuViewController: menuViewController)
             }
-        })
+        }
         statusBarNeedsAppearanceUpdate()
     }
 
@@ -158,19 +158,15 @@ extension AKSideMenu {
         let completionBlock = { [self] in
             disappearingMenuViewController?.endAppearanceTransition()
             statusBarNeedsAppearanceUpdate()
-            if !visible {
-                if let viewController = visibleMenuViewController {
-                    delegate?.sideMenu?(self, didHideMenuViewController: viewController)
-                }
+            if !visible, let viewController = visibleMenuViewController {
+                delegate?.sideMenu?(self, didHideMenuViewController: viewController)
             }
         }
 
         if animated {
-            UIView.animate(withDuration: animationDuration, animations: {
-                animationBlock()
-            }, completion: { _ in
+            UIView.animate(withDuration: animationDuration, animations: animationBlock) { _ in
                 completionBlock()
-            })
+            }
         } else {
             animationBlock()
             completionBlock()

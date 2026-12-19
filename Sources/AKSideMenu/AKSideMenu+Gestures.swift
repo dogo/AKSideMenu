@@ -201,24 +201,18 @@ extension AKSideMenu {
             hideMenuViewControllerAnimated(true, panStartState: panStartState)
         } else if contentViewContainer.frame.origin.x == 0 {
             hideMenuViewControllerAnimated(false, panStartState: panStartState)
-        } else {
-            if recognizer.velocity(in: view).x > 0 {
-                if contentViewContainer.frame.origin.x < 0 {
-                    hideMenuViewControllerAnimated(true, panStartState: panStartState)
-                } else {
-                    if leftMenuViewController != nil {
-                        showMenuViewController(left: true, panStartState: panStartState)
-                    }
-                }
-            } else {
-                if contentViewContainer.frame.origin.x < 20 {
-                    if rightMenuViewController != nil {
-                        showMenuViewController(left: false, panStartState: panStartState)
-                    }
-                } else {
-                    hideMenuViewControllerAnimated(true, panStartState: panStartState)
-                }
+        } else if recognizer.velocity(in: view).x > 0 {
+            if contentViewContainer.frame.origin.x < 0 {
+                hideMenuViewControllerAnimated(true, panStartState: panStartState)
+            } else if leftMenuViewController != nil {
+                showMenuViewController(left: true, panStartState: panStartState)
             }
+        } else if contentViewContainer.frame.origin.x < 20 {
+            if rightMenuViewController != nil {
+                showMenuViewController(left: false, panStartState: panStartState)
+            }
+        } else {
+            hideMenuViewControllerAnimated(true, panStartState: panStartState)
         }
     }
 }

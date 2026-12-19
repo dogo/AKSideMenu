@@ -242,9 +242,9 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
                 contentViewContainer.bringSubviewToFront(contentButton)
             }
 
-            UIView.animate(withDuration: animationDuration, animations: {
+            UIView.animate(withDuration: animationDuration) {
                 contentViewController.view.alpha = 1
-            }, completion: { _ in
+            } completion: { _ in
                 if let contentViewController = self.contentViewController {
                     self.hideViewController(contentViewController)
                 }
@@ -257,7 +257,7 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
                 if self.visible {
                     self.addContentViewControllerMotionEffects()
                 }
-            })
+            }
         }
     }
 
