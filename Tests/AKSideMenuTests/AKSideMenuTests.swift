@@ -82,9 +82,102 @@ final class AKSideMenuTests: XCTestCase {
         XCTAssertNil(weakSideMenu)
     }
 
+    func testSwitchingMenusKeepsOnlyTheShownSideVisible() {
+        let leftMenuViewController = UIViewController()
+        let rightMenuViewController = UIViewController()
+        let sideMenu = AKSideMenu(contentViewController: UIViewController(),
+                                  leftMenuViewController: leftMenuViewController,
+                                  rightMenuViewController: rightMenuViewController)
+        let delegate = ShownMenuSpy()
+        sideMenu.delegate = delegate
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.rootViewController = sideMenu
+        window.isHidden = false
+
+        sideMenu.presentLeftMenuViewController()
+        waitForAnimations()
+        XCTAssertTrue(sideMenu.leftMenuVisible)
+        XCTAssertFalse(sideMenu.rightMenuVisible)
+
+        sideMenu.presentRightMenuViewController()
+        waitForAnimations()
+        XCTAssertFalse(sideMenu.leftMenuVisible)
+        XCTAssertTrue(sideMenu.rightMenuVisible)
+
+        sideMenu.presentLeftMenuViewController()
+        waitForAnimations()
+        XCTAssertTrue(sideMenu.leftMenuVisible)
+        XCTAssertFalse(sideMenu.rightMenuVisible)
+
+        XCTAssertEqual(delegate.shown.map(ObjectIdentifier.init),
+                       [leftMenuViewController, rightMenuViewController, leftMenuViewController].map(ObjectIdentifier.init))
+    }
+
+    func testHidingFromDidShowCallbackLeavesTheMenuHidden() {
+        let sideMenu = AKSideMenu(contentViewController: UIViewController(),
+                                  leftMenuViewController: UIViewController(),
+                                  rightMenuViewController: UIViewController())
+        let delegate = HideOnShowDelegate()
+        sideMenu.delegate = delegate
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.rootViewController = sideMenu
+        window.isHidden = false
+
+        for present in [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }] {
+            present()
+            waitForAnimations() // show, then didShow triggers hide
+            waitForAnimations() // hide
+
+            XCTAssertFalse(sideMenu.visible)
+            XCTAssertFalse(sideMenu.leftMenuVisible)
+            XCTAssertFalse(sideMenu.rightMenuVisible)
+        }
+    }
+
+    func testHidingDuringTheOpenAnimationLeavesTheMenuHidden() {
+        let sideMenu = AKSideMenu(contentViewController: UIViewController(),
+                                  leftMenuViewController: UIViewController(),
+                                  rightMenuViewController: UIViewController())
+        let delegate = ShownMenuSpy()
+        sideMenu.delegate = delegate
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.rootViewController = sideMenu
+        window.isHidden = false
+
+        for present in [{ sideMenu.presentLeftMenuViewController() }, { sideMenu.presentRightMenuViewController() }] {
+            present()
+            sideMenu.hideMenuViewController() // e.g. a tap on the content while the menu is still sliding in
+            waitForAnimations()
+
+            XCTAssertFalse(sideMenu.visible)
+            XCTAssertFalse(sideMenu.leftMenuVisible)
+            XCTAssertFalse(sideMenu.rightMenuVisible)
+        }
+        XCTAssertEqual(delegate.shown, [])
+    }
+
+    private func waitForAnimations() {
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+    }
+
     static var allTests = [
         ("testSideMenuViewControllerFindsAncestor", testSideMenuViewControllerFindsAncestor),
         ("testSetContentViewControllerWithoutAnimationReplacesChildController", testSetContentViewControllerWithoutAnimationReplacesChildController),
         ("testReplacingMenuViewControllerUpdatesChildController", testReplacingMenuViewControllerUpdatesChildController),
     ]
+}
+
+private final class ShownMenuSpy: AKSideMenuDelegate {
+    var shown: [UIViewController] = []
+
+    func sideMenu(_: AKSideMenu, didShowMenuViewController menuViewController: UIViewController) {
+        shown.append(menuViewController)
+    }
+}
+
+/// Dismisses the menu as soon as it reports being shown.
+private final class HideOnShowDelegate: AKSideMenuDelegate {
+    func sideMenu(_ sideMenu: AKSideMenu, didShowMenuViewController _: UIViewController) {
+        sideMenu.hideMenuViewController()
+    }
 }
