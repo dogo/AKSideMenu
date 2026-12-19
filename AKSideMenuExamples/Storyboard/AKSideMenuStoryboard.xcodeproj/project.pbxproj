@@ -3,11 +3,12 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 54;
+	objectVersion = 60;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		D91ABEF365507A3B59B1A5DE /* Pods_AKSideMenuStoryboard.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 5DDF71E3C33A95A8E69CD379 /* Pods_AKSideMenuStoryboard.framework */; };
+		AA5E0000000000000000000C /* AKSideMenu in Frameworks */ = {isa = PBXBuildFile; productRef = AA5E0000000000000000000B /* AKSideMenu */; };
+		AA5E0000000000000000000E /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA5E0000000000000000000D /* SceneDelegate.swift */; };
 		DD10F1BC1D09999E0053EDBB /* FirstViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD10F1B81D09999E0053EDBB /* FirstViewController.swift */; };
 		DD10F1BD1D09999E0053EDBB /* RightMenuViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD10F1B91D09999E0053EDBB /* RightMenuViewController.swift */; };
 		DD10F1BE1D09999E0053EDBB /* LeftMenuViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD10F1BA1D09999E0053EDBB /* LeftMenuViewController.swift */; };
@@ -20,9 +21,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		2C841EBC63BA4E03C29F59A5 /* Pods-AKSideMenuStoryboard.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AKSideMenuStoryboard.release.xcconfig"; path = "Target Support Files/Pods-AKSideMenuStoryboard/Pods-AKSideMenuStoryboard.release.xcconfig"; sourceTree = "<group>"; };
-		5412D364BCEF3E0DA977CA0C /* Pods-AKSideMenuStoryboard.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-AKSideMenuStoryboard.debug.xcconfig"; path = "Target Support Files/Pods-AKSideMenuStoryboard/Pods-AKSideMenuStoryboard.debug.xcconfig"; sourceTree = "<group>"; };
-		5DDF71E3C33A95A8E69CD379 /* Pods_AKSideMenuStoryboard.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_AKSideMenuStoryboard.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA5E0000000000000000000D /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		DD10F1B81D09999E0053EDBB /* FirstViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = FirstViewController.swift; sourceTree = "<group>"; };
 		DD10F1B91D09999E0053EDBB /* RightMenuViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RightMenuViewController.swift; sourceTree = "<group>"; };
 		DD10F1BA1D09999E0053EDBB /* LeftMenuViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = LeftMenuViewController.swift; sourceTree = "<group>"; };
@@ -41,30 +40,13 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				D91ABEF365507A3B59B1A5DE /* Pods_AKSideMenuStoryboard.framework in Frameworks */,
+				AA5E0000000000000000000C /* AKSideMenu in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		619AB1713E28CF54C5A6EFF2 /* Pods */ = {
-			isa = PBXGroup;
-			children = (
-				5412D364BCEF3E0DA977CA0C /* Pods-AKSideMenuStoryboard.debug.xcconfig */,
-				2C841EBC63BA4E03C29F59A5 /* Pods-AKSideMenuStoryboard.release.xcconfig */,
-			);
-			path = Pods;
-			sourceTree = "<group>";
-		};
-		C0C33ECCDC4FEE073187479D /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				5DDF71E3C33A95A8E69CD379 /* Pods_AKSideMenuStoryboard.framework */,
-			);
-			name = Frameworks;
-			sourceTree = "<group>";
-		};
 		DD1E0F07254BCD100052E9EC /* FirstViewController */ = {
 			isa = PBXGroup;
 			children = (
@@ -101,6 +83,7 @@
 			isa = PBXGroup;
 			children = (
 				DDA3AEC11D09955A0085CBF3 /* AppDelegate.swift */,
+				AA5E0000000000000000000D /* SceneDelegate.swift */,
 			);
 			path = AppDelegate;
 			sourceTree = "<group>";
@@ -118,8 +101,6 @@
 			children = (
 				DDA3AEC01D09955A0085CBF3 /* AKSideMenuStoryboard */,
 				DDA3AEBF1D09955A0085CBF3 /* Products */,
-				619AB1713E28CF54C5A6EFF2 /* Pods */,
-				C0C33ECCDC4FEE073187479D /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -155,15 +136,16 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = DDA3AED01D09955A0085CBF3 /* Build configuration list for PBXNativeTarget "AKSideMenuStoryboard" */;
 			buildPhases = (
-				E178E051A6C7BBF35971F4D7 /* [CP] Check Pods Manifest.lock */,
 				DDA3AEBA1D09955A0085CBF3 /* Sources */,
 				DDA3AEBB1D09955A0085CBF3 /* Frameworks */,
 				DDA3AEBC1D09955A0085CBF3 /* Resources */,
-				85DDB7E84AFC5CD2CAAF6919 /* [CP] Embed Pods Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+			);
+			packageProductDependencies = (
+				AA5E0000000000000000000B /* AKSideMenu */,
 			);
 			name = AKSideMenuStoryboard;
 			productName = AKSideMenuStoryboard;
@@ -196,6 +178,9 @@
 				Base,
 			);
 			mainGroup = DDA3AEB51D0995590085CBF3;
+			packageReferences = (
+				AA5E0000000000000000000A /* XCLocalSwiftPackageReference "../.." */,
+			);
 			productRefGroup = DDA3AEBF1D09955A0085CBF3 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -218,54 +203,12 @@
 		};
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-		85DDB7E84AFC5CD2CAAF6919 /* [CP] Embed Pods Frameworks */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputPaths = (
-				"${PODS_ROOT}/Target Support Files/Pods-AKSideMenuStoryboard/Pods-AKSideMenuStoryboard-frameworks.sh",
-				"${BUILT_PRODUCTS_DIR}/AKSideMenu/AKSideMenu.framework",
-			);
-			name = "[CP] Embed Pods Frameworks";
-			outputPaths = (
-				"${TARGET_BUILD_DIR}/${FRAMEWORKS_FOLDER_PATH}/AKSideMenu.framework",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "\"${PODS_ROOT}/Target Support Files/Pods-AKSideMenuStoryboard/Pods-AKSideMenuStoryboard-frameworks.sh\"\n";
-			showEnvVarsInLog = 0;
-		};
-		E178E051A6C7BBF35971F4D7 /* [CP] Check Pods Manifest.lock */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
-				"${PODS_ROOT}/Manifest.lock",
-			);
-			name = "[CP] Check Pods Manifest.lock";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-				"$(DERIVED_FILE_DIR)/Pods-AKSideMenuStoryboard-checkManifestLockResult.txt",
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
-			showEnvVarsInLog = 0;
-		};
-/* End PBXShellScriptBuildPhase section */
-
 /* Begin PBXSourcesBuildPhase section */
 		DDA3AEBA1D09955A0085CBF3 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA5E0000000000000000000E /* SceneDelegate.swift in Sources */,
 				DD10F1BF1D09999E0053EDBB /* SecondViewController.swift in Sources */,
 				DD10F1BC1D09999E0053EDBB /* FirstViewController.swift in Sources */,
 				DD10F1BD1D09999E0053EDBB /* RightMenuViewController.swift in Sources */,
@@ -348,7 +291,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -402,7 +345,7 @@
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 12.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -414,7 +357,6 @@
 		};
 		DDA3AED11D09955A0085CBF3 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 5412D364BCEF3E0DA977CA0C /* Pods-AKSideMenuStoryboard.debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_FILE = AKSideMenuStoryboard/Info.plist;
@@ -430,7 +372,6 @@
 		};
 		DDA3AED21D09955A0085CBF3 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 2C841EBC63BA4E03C29F59A5 /* Pods-AKSideMenuStoryboard.release.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_FILE = AKSideMenuStoryboard/Info.plist;
@@ -466,6 +407,21 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AA5E0000000000000000000A /* XCLocalSwiftPackageReference "../.." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../..;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA5E0000000000000000000B /* AKSideMenu */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AA5E0000000000000000000A /* XCLocalSwiftPackageReference "../.." */;
+			productName = AKSideMenu;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = DDA3AEB61D09955A0085CBF3 /* Project object */;
 }

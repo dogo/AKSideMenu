@@ -12,16 +12,6 @@ jobs:
       - name: Select Xcode
         run: sudo xcode-select -switch /Applications/Xcode_$(cat .xcode-version).app
       
-      - name: Install Dependencies for Simple Example
-        run: |
-          pod install --project-directory=AKSideMenuExamples/Simple
-        shell: bash
-      
-      - name: Install Dependencies for Storyboard Example
-        run: |
-          pod install --project-directory=AKSideMenuExamples/Storyboard
-        shell: bash        
-      
       - name: Building iOS Simple app
         run: exec ./.github/scripts/build_app.sh simple
       

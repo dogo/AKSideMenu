@@ -4,6 +4,12 @@
 
 [Full Changelog](https://github.com/dogo/AKSideMenu/compare/1.4.5...HEAD)
 
+**Breaking changes:**
+
+- Minimum deployment target is now iOS 15.0.
+- CocoaPods support removed. Use Swift Package Manager (or Carthage).
+- Example apps use the UIScene life cycle, required by Xcode 27.
+
 **Fixed bugs:**
 
 - App Freeze when sideMenuController is not in hierarchy. [\#71](https://github.com/dogo/AKSideMenu/issues/71)

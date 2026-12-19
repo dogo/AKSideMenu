@@ -23,11 +23,11 @@ fi
 build_example() {
 	local example=$1
 	local capitalized=$(echo "$example" | awk '{print toupper(substr($0,1,1)) substr($0,2)}')
-	local workspace="AKSideMenuExamples/${capitalized}/AKSideMenu${capitalized}.xcworkspace"
+	local project="AKSideMenuExamples/${capitalized}/AKSideMenu${capitalized}.xcodeproj"
 	local scheme="AKSideMenu${capitalized}"
 	
 	echo "Building $example example..."
-	xcodebuild -workspace "$workspace" \
+	xcodebuild -project "$project" \
 	           -scheme "$scheme" \
 	           -destination "platform=iOS Simulator,OS=$IOS_VERSION,name=$SIMULATOR_NAME" \
 	           clean build | xcpretty
