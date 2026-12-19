@@ -2,6 +2,9 @@
 
 set -eo pipefail
 
+# Without this, xcodebuild buffers its output when piped and CI shows nothing until the step ends.
+export NSUnbufferedIO=YES
+
 # Configuration
 IOS_VERSION="27.2"
 SIMULATOR_NAME="iPhone 18 Pro"
@@ -31,7 +34,7 @@ build_example() {
 	xcodebuild -project "$project" \
 	           -scheme "$scheme" \
 	           -destination "platform=iOS Simulator,OS=$IOS_VERSION,name=$SIMULATOR_NAME" \
-	           clean build | xcbeautify
+	           clean build 2>&1 | xcbeautify
 }
 
 # Test function
@@ -39,7 +42,7 @@ run_tests() {
 	echo "Running AKSideMenu tests..."
 	xcodebuild -scheme AKSideMenu-Package \
 	           -destination "platform=iOS Simulator,OS=$IOS_VERSION,name=$SIMULATOR_NAME" \
-	           test | xcbeautify
+	           test 2>&1 | xcbeautify
 }
 
 # Process arguments
