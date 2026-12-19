@@ -15,7 +15,6 @@ usage() {
 	echo "  simple      - Build the Simple example"
 	echo "  storyboard  - Build the Storyboard example"
 	echo "  test        - Run the AKSideMenu package tests"
-	echo "  boot        - Boot the test simulator (run it early in the background: a cold boot takes minutes on CI)"
 	exit 1
 }
 
@@ -46,23 +45,8 @@ run_tests() {
 	           test 2>&1 | xcbeautify
 }
 
-# Boot function
-boot_simulator() {
-	local runtime="com.apple.CoreSimulator.SimRuntime.iOS-${IOS_VERSION//./-}"
-	local udid=$(xcrun simctl list devices available -j | jq -r --arg rt "$runtime" --arg name "$SIMULATOR_NAME" '.devices[$rt][]? | select(.name == $name) | .udid' | head -1)
-	if [ -z "$udid" ]; then
-		echo "Error: no $SIMULATOR_NAME on iOS $IOS_VERSION"
-		exit 1
-	fi
-	echo "Booting $SIMULATOR_NAME ($udid)..."
-	xcrun simctl bootstatus "$udid" -b
-}
-
 # Process arguments
 case "$1" in
-	boot)
-		boot_simulator
-		;;
 	simple|storyboard)
 		build_example "$1"
 		;;
