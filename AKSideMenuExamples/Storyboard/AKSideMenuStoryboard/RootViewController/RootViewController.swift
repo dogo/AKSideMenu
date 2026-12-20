@@ -13,6 +13,12 @@ import UIKit
 final class RootViewController: AKSideMenu, AKSideMenuDelegate {
     override func awakeFromNib() {
         super.awakeFromNib()
+        MainActor.assumeIsolated {
+            configureSideMenu()
+        }
+    }
+
+    private func configureSideMenu() {
         menuPreferredStatusBarStyle = .lightContent
         contentViewShadowColor = .black
         contentViewShadowOffset = .zero

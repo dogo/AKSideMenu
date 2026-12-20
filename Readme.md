@@ -16,7 +16,7 @@ AKSideMenu is a UIKit side menu controller for iOS. It supports left and right m
 ## Requirements
 
 - iOS 15.0+
-- Swift 5.6+
+- Swift 6.0+
 - UIKit
 - ARC
 
@@ -153,16 +153,18 @@ final class RootViewController: AKSideMenu {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        contentViewController = storyboard?.instantiateViewController(withIdentifier: "contentViewController")
-        leftMenuViewController = storyboard?.instantiateViewController(withIdentifier: "leftMenuViewController")
-        rightMenuViewController = storyboard?.instantiateViewController(withIdentifier: "rightMenuViewController")
+        MainActor.assumeIsolated {
+            contentViewController = storyboard?.instantiateViewController(withIdentifier: "contentViewController")
+            leftMenuViewController = storyboard?.instantiateViewController(withIdentifier: "leftMenuViewController")
+            rightMenuViewController = storyboard?.instantiateViewController(withIdentifier: "rightMenuViewController")
+        }
     }
 }
 ```
 
 ## Delegate
 
-Set the delegate to observe menu presentation, hiding, and gesture-recognizer behavior.
+Set the delegate to observe menu presentation, hiding, and gesture-recognizer behavior. All `AKSideMenuDelegate` callbacks run on the main actor.
 
 ```swift
 sideMenuViewController.delegate = self

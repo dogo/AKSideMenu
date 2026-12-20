@@ -8,6 +8,7 @@
 
 import UIKit
 
+@MainActor
 @objc
 public protocol AKSideMenuDelegate {
     @objc
@@ -114,14 +115,17 @@ open class AKSideMenu: UIViewController, UIGestureRecognizerDelegate {
 
     override open func awakeFromNib() {
         super.awakeFromNib()
-        if let storybroadID = contentViewStoryboardID {
-            contentViewController = storyboard?.instantiateViewController(withIdentifier: storybroadID)
-        }
-        if let storybroadID = leftMenuViewStoryboardID {
-            leftMenuViewController = storyboard?.instantiateViewController(withIdentifier: storybroadID)
-        }
-        if let storybroadID = rightMenuViewStoryboardID {
-            rightMenuViewController = storyboard?.instantiateViewController(withIdentifier: storybroadID)
+        // UIKit loads view controllers on the main thread, but NSObject.awakeFromNib is nonisolated.
+        MainActor.assumeIsolated {
+            if let storyboardID = contentViewStoryboardID {
+                contentViewController = storyboard?.instantiateViewController(withIdentifier: storyboardID)
+            }
+            if let storyboardID = leftMenuViewStoryboardID {
+                leftMenuViewController = storyboard?.instantiateViewController(withIdentifier: storyboardID)
+            }
+            if let storyboardID = rightMenuViewStoryboardID {
+                rightMenuViewController = storyboard?.instantiateViewController(withIdentifier: storyboardID)
+            }
         }
     }
 
